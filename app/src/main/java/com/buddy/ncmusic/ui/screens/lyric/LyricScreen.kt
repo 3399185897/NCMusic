@@ -3,6 +3,15 @@ package com.buddy.ncmusic.ui.screens.lyric
 import androidx.compose.ui.graphics.toArgb
 import com.buddy.ncmusic.ui.components.rememberCoverColor
 import com.buddy.ncmusic.ui.theme.AppShapes
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
+import com.buddy.ncmusic.ui.theme.ColorStandard
+import com.buddy.ncmusic.ui.theme.PaletteStyle
+import com.buddy.ncmusic.ui.theme.rememberAlbumColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.buddy.ncmusic.ui.theme.orAccent
 import com.buddy.ncmusic.util.isMetaLyric
 import androidx.compose.animation.animateColorAsState
@@ -47,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -119,11 +129,27 @@ fun LyricScreen(onBack: () -> Unit) {
     val lyrics = state.lyrics
     val listState = rememberLazyListState()
 
-    // 动态取色：当前行沿用封面主色，与播放器/悬浮岛保持同一套色彩语言
-    val coverColor = rememberCoverColor(state.song?.coverUrl)
-
     val prefs = NCMusicApp.instance.userPreferences
     val userState by prefs.userStateFlow.collectAsState(initial = UserState())
+
+    // 动态取色：与播放器共用同一套色板派生。
+    // 歌词页是"整屏沉浸"的页面，只染当前行远远不够 ——
+    // 背景、指示线、传来的控件都该在同一色温上。
+    val darkTheme = when (userState.themeMode) {
+        "light" -> false
+        "dark" -> true
+        else -> isSystemInDarkTheme()
+    }
+    val lyricStyle = remember(userState.paletteStyle) { PaletteStyle.of(userState.paletteStyle) }
+    val lyricSpec = remember(userState.colorSpec, lyricStyle) {
+        ColorStandard.of(userState.colorSpec).effectiveFor(lyricStyle)
+    }
+    val albumScheme = if (userState.playerColorEnabled) {
+        rememberAlbumColorScheme(state.song?.coverUrl, darkTheme, lyricStyle, lyricSpec, userState.amoled)
+    } else {
+        null
+    }
+    val coverColor = albumScheme?.primary
     val customLyricColor = userState.lyricColor
     val autoAlign = userState.lyricAutoAlign
 
@@ -157,13 +183,22 @@ fun LyricScreen(onBack: () -> Unit) {
         }
     }
 
-    // 指示线：仅手动滑动期间显示
+    // 指示线：仅**手动**滑动期间显示
     var showIndicator by remember { mutableStateOf(false) }
     val isScrolling by remember { derivedStateOf { listState.isScrollInProgress } }
-    LaunchedEffect(isScrolling) {
-        if (isScrolling) {
+
+    // 程序滚动标记。
+    //
+    // `isScrollInProgress` 无法区分"用户拖动"和"代码 animateScrollToItem"，
+    // 于是进入歌词页时那次自动定位也会点亮指示线：时间戳、跳转按钮、灰色高亮条
+    // 一起冒出来，左右两侧各占 48/40dp —— 恰好把刚放开的歌词宽度又收回去了，
+    // 长句照样折行。
+    var programmaticScroll by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isScrolling, programmaticScroll) {
+        if (isScrolling && !programmaticScroll) {
             showIndicator = true
-        } else {
+        } else if (!isScrolling) {
             delay(HIDE_INDICATOR_DELAY_MS)
             showIndicator = false
         }
@@ -196,7 +231,15 @@ fun LyricScreen(onBack: () -> Unit) {
         val idx = lyrics
             .indexOfLast { it.time <= PlaybackManager.state.value.position }
             .coerceAtLeast(0)
-        runCatching { listState.centerOnItem(idx, animate = false) }
+        programmaticScroll = true
+        try {
+            runCatching { listState.centerOnItem(idx, animate = false) }
+        } finally {
+            // 定位是无动画的，等待两帧让 isScrollInProgress 回落到 false
+            withFrameNanos { }
+            withFrameNanos { }
+            programmaticScroll = false
+        }
         initialJumped = true
     }
 
@@ -236,10 +279,35 @@ fun LyricScreen(onBack: () -> Unit) {
         if (!autoAlign || !followEnabled || !initialJumped || lyrics.isEmpty()) {
             return@LaunchedEffect
         }
-        runCatching { listState.centerOnItem(currentIndex, animate = true) }
+        programmaticScroll = true
+        try {
+            runCatching { listState.centerOnItem(currentIndex, animate = true) }
+            // 动画结束后再解除标记：`animateScrollToItem` 是挂起函数，
+            // 返回时滚动已停止，但 isScrollInProgress 的回调可能晚一帧。
+            delay(HIDE_INDICATOR_DELAY_MS)
+        } finally {
+            programmaticScroll = false
+        }
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    MaterialTheme(colorScheme = albumScheme ?: MaterialTheme.colorScheme) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            // 与播放器同一套三段渐变：整屏歌词才有"沉浸在专辑里"的观感，
+            // 而不是"白底上一句话变色"。
+            .background(MaterialTheme.colorScheme.surface)
+            .background(
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0f to (coverColor ?: MaterialTheme.colorScheme.primary).copy(alpha = 0.34f),
+                        0.5f to MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f),
+                        1f to MaterialTheme.colorScheme.surface,
+                    ),
+                ),
+            )
+            .statusBarsPadding()
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -261,7 +329,29 @@ fun LyricScreen(onBack: () -> Unit) {
             } else {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        // 上下边缘渐隐：让居中的歌词从上方"浮现"、向下方"消散"，
+                        // 而不是被一条硬边切断。
+                        //
+                        // 实现要点：先让本层离屏合成（Offscreen），再用 DstIn
+                        // 叠一张"中间不透明、两端透明"的遮罩 —— 这样渐隐的是
+                        // 列表内容本身，不会连背景一起压暗。
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    colorStops = arrayOf(
+                                        0f to Color.Transparent,
+                                        0.10f to Color.Black,
+                                        0.90f to Color.Black,
+                                        1f to Color.Transparent,
+                                    ),
+                                ),
+                                blendMode = BlendMode.DstIn,
+                            )
+                        },
                     contentPadding = PaddingValues(vertical = 120.dp),
                 ) {
                     // 稳定的 key：让 Compose 能复用列表项、跳过未变化的行
@@ -307,6 +397,7 @@ fun LyricScreen(onBack: () -> Unit) {
         }
     }
 }
+    }
 
 /**
  * 单行歌词。
@@ -375,11 +466,19 @@ private fun LyricRow(
             .clickable {
                 if (isFocused) PlaybackManager.seekToAndPlay(line.time) else onClick()
             }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 左侧时间：仅被指示线压住的行显示（固定宽度占位，避免布局抖动）
-        Box(modifier = Modifier.width(48.dp), contentAlignment = Alignment.CenterStart) {
+        // 左侧时间：只在"指示线压住这一行"时展开。
+        //
+        // 之前是常驻 48dp 占位（为了不抖动），但右侧还有一个常驻 40dp ——
+        // 两边一起吃掉 88dp，歌词可用宽度只剩屏宽的 ~74%。
+        // 日文长句本来就窄，于是末尾一两个假名被挤到下一行，形成"孤字折行"。
+        // 现在常态让出完整宽度，只有手动滑动出现指示线时才临时展开。
+        Box(
+            modifier = Modifier.width(if (isFocused) 48.dp else 0.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
             if (isFocused) {
                 Text(
                     text = formatTime(line.time),
@@ -443,8 +542,11 @@ private fun LyricRow(
             }
         }
 
-        // 右侧播放按钮：仅被指示线压住的行显示
-        Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+        // 右侧播放按钮：同样只在指示线出现时占位
+        Box(
+            modifier = Modifier.size(if (isFocused) 40.dp else 0.dp),
+            contentAlignment = Alignment.Center,
+        ) {
             if (isFocused) {
                 IconButton(
                     onClick = { PlaybackManager.seekToAndPlay(line.time) },

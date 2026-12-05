@@ -9,6 +9,10 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.aspectRatio
 import com.buddy.ncmusic.ui.theme.contrastOn
+import com.buddy.ncmusic.ui.theme.ColorStandard
+import com.buddy.ncmusic.ui.theme.PaletteStyle
+import com.buddy.ncmusic.ui.theme.rememberAlbumColorScheme
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.buddy.ncmusic.ui.util.Md3Motion
 import com.buddy.ncmusic.ui.util.rememberReduceMotion
 import androidx.compose.foundation.shape.CircleShape
@@ -633,14 +637,27 @@ fun MiniPlayer(
 
     val prefs = NCMusicApp.instance.userPreferences
     val playerColorOn by prefs.userStateFlow.collectAsState(initial = UserState())
-    val coverColor = if (playerColorOn.playerColorEnabled) {
-        rememberCoverColor(song.coverUrl)
+    // 与播放页共用同一套色板算法：封面主色当种子走一遍 md3Scheme，
+    // 悬浮岛才不会出现"和播放器不是同一个绿"的偏差。
+    val darkTheme = when (playerColorOn.themeMode) {
+        "light" -> false
+        "dark" -> true
+        else -> isSystemInDarkTheme()
+    }
+    val miniStyle = remember(playerColorOn.paletteStyle) { PaletteStyle.of(playerColorOn.paletteStyle) }
+    val miniSpec = remember(playerColorOn.colorSpec, miniStyle) {
+        ColorStandard.of(playerColorOn.colorSpec).effectiveFor(miniStyle)
+    }
+    val albumScheme = if (playerColorOn.playerColorEnabled) {
+        rememberAlbumColorScheme(song.coverUrl, darkTheme, miniStyle, miniSpec, playerColorOn.amoled)
     } else {
         null
     }
-    val accent = coverColor ?: MaterialTheme.colorScheme.primary
-    // 专辑色淡染表面：既保留专辑个性，又保证前景文字对比度
-    val containerColor = accent.copy(alpha = 0.18f)
+    val accent = albumScheme?.primary ?: MaterialTheme.colorScheme.primary
+    // 专辑色淡染表面：用 secondaryContainer 半透明叠底，
+    // 比"主色刷 18% alpha"更接近 MD3 的容器语言，也不会盖过封面本身。
+    val containerColor = (albumScheme?.secondaryContainer ?: MaterialTheme.colorScheme.secondaryContainer)
+        .copy(alpha = 0.55f)
         .compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
     val onContainer = MaterialTheme.colorScheme.onSurface
 
@@ -679,7 +696,9 @@ fun MiniPlayer(
     val swipeThresholdPx = with(LocalDensity.current) { 56.dp.toPx() }
 
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
+        // 与下方药丸底栏同为 CircleShape：两者垂直相邻，曲率不一致时
+        // 视觉上会形成"上面一个圆角矩形、下面一个胶囊"的割裂
+        shape = CircleShape,
         color = containerColor,
         tonalElevation = 1.dp,
         shadowElevation = 1.dp,
@@ -764,22 +783,8 @@ fun MiniPlayer(
                     )
                 }
 
-                // MD3 的 tonal icon button：视觉层级低于播放键，但仍保留 48dp 触控目标。
-                FilledTonalIconButton(
-                    onClick = { PlaybackManager.previous() },
-                    modifier = Modifier.size(48.dp),
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.SkipPrevious,
-                        contentDescription = "上一首",
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-                Spacer(Modifier.width(4.dp))
+                // 上一首不再单独占按钮：整条悬浮岛已支持左滑切歌，
+                // 那个 48dp 的位置还给歌名/歌手后，窄屏上才读得到完整信息。
 
                 // 播放 / 暂停：实心专辑色圆底，前景按亮度自动选择黑白。
                 FilledIconButton(

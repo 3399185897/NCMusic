@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.draw.scale
 import androidx.compose.animation.togetherWith
@@ -33,6 +34,10 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.AnimatedContent
 import com.buddy.ncmusic.ui.theme.AppShapes
+import androidx.compose.foundation.isSystemInDarkTheme
+import com.buddy.ncmusic.ui.theme.ColorStandard
+import com.buddy.ncmusic.ui.theme.PaletteStyle
+import com.buddy.ncmusic.ui.theme.rememberAlbumColorScheme
 import com.buddy.ncmusic.util.isMetaLyric
 import com.buddy.ncmusic.ui.theme.contrastOn
 import com.buddy.ncmusic.ui.theme.orAccent
@@ -210,11 +215,41 @@ fun PlayerScreen(
         }
     }
 
-    val coverColor = if (userState.playerColorEnabled) {
-        rememberCoverColor(song?.coverUrl)
+    // ============================================================
+    // 专辑色板
+    //
+    // 不再只取一个"封面主色"然后往背景刷 alpha —— 那样下半屏的
+    // surfaceContainerHigh 控件（上一首/下一首圆底、音质胶囊、进度条灰轨）
+    // 会留在全局冷灰色温里，和上半屏的专辑色割裂。
+    //
+    // 现在用封面主色当种子走一遍 md3Scheme，得到整套 ColorScheme，
+    // 再用 MaterialTheme 包住整页内容：所有引用 colorScheme 的容器
+    // 自动站在同一色温上，不需要逐个组件调色。
+    // ============================================================
+    val darkTheme = when (userState.themeMode) {
+        "light" -> false
+        "dark" -> true
+        else -> isSystemInDarkTheme()
+    }
+    val paletteStyle = remember(userState.paletteStyle) { PaletteStyle.of(userState.paletteStyle) }
+    val colorSpec = remember(userState.colorSpec, paletteStyle) {
+        ColorStandard.of(userState.colorSpec).effectiveFor(paletteStyle)
+    }
+    val albumScheme = if (userState.playerColorEnabled) {
+        rememberAlbumColorScheme(
+            coverUrl = song?.coverUrl,
+            darkTheme = darkTheme,
+            style = paletteStyle,
+            spec = colorSpec,
+            amoled = userState.amoled,
+        )
     } else {
         null
     }
+    // 强调色（播放键、进度条已播放段、歌词高亮）统一取自色板的 primary：
+    // 灰封面时 albumScheme 为 null，各处 `?: theme.primary` 自动回落主题色，
+    // 不会出现"一颗灰按钮"。
+    val coverColor = albumScheme?.primary
     // 跳过元信息行（作词/作曲/编曲）：否则歌曲开头几秒，
     // 预览区会把「作曲：银临」当成正在唱的歌词放大显示。
     val currentLyricIndex = remember(state.lyrics, state.position) {
@@ -256,6 +291,21 @@ fun PlayerScreen(
         // 0.34 → 0.32：360×640dp 的屏上，0.34 会让「歌名+歌手+规格+进度区」
         // 超出可用高度，末行被裁。降到 0.32 让出约 13dp。
         val coverSize = (boxMaxHeight * 0.32f).coerceIn(120.dp, 260.dp)
+
+        // 封面"呼吸"：播放时满尺寸，暂停时微缩。
+        // 用低频弹簧（dampingRatio 0.65 / stiffness 380），落地时有一次轻微回弹，
+        // 传达"音乐在流动 / 静止"的重量感；只在绘制期读取，不触发重组。
+        val coverBreathe by animateFloatAsState(
+            targetValue = if (state.isPlaying) 1f else 0.94f,
+            animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.65f, stiffness = 380f),
+            label = "coverBreathe",
+        )
+        // 阴影同步收敛：暂停时不只是一颗小一点的封面，而是"落下去"了
+        val coverShadow by animateDpAsState(
+            targetValue = if (state.isPlaying) 24.dp else 10.dp,
+            animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.7f, stiffness = 300f),
+            label = "coverShadow",
+        )
         val offsetY = remember { Animatable(0f) }
 
         // ---------- 封面连续转场参数 ----------
@@ -311,19 +361,44 @@ fun PlayerScreen(
                 // 若放在外层（BoxWithConstraints 上），播放器收起时只有内层移出屏幕，
                 // 外层实色仍铺满整屏 → 会盖住整个界面，表现为「打开应用白屏」。
                 .background(MaterialTheme.colorScheme.surface)
+                // 三段渐变：顶部主色 → 中段次色 → 底部表面。
+                //
+                // 单色的"主色→表面"两段渐变会让中下部迅速掉回中性色，
+                // 在长屏上看起来像"上半张有颜色、下半张没有"。
+                // 中间垫一层 tertiary 的低透明度，让色温在纵向延续得更远。
                 .background(
                     Brush.verticalGradient(
-                    colors = listOf(
-                        (coverColor ?: MaterialTheme.colorScheme.surface).copy(alpha = 0.30f),
-                        MaterialTheme.colorScheme.surface,
+                        colorStops = arrayOf(
+                            0f to (coverColor ?: MaterialTheme.colorScheme.primary).copy(alpha = 0.40f),
+                            0.45f to MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f),
+                            1f to MaterialTheme.colorScheme.surface,
+                        ),
                     ),
                 ),
-            ),
     ) {
+        // 整页内容裹在局部色板里：`MaterialTheme.colorScheme` 的每一处引用
+        // （surfaceContainerHigh 的按钮底、outlineVariant 的进度轨…）
+        // 都会自动落到专辑色温上，不必逐个组件改色。
+        MaterialTheme(colorScheme = albumScheme ?: MaterialTheme.colorScheme) {
         // 内边距加在内容层而非背景层 —— 渐变背景得以延伸到状态栏下
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             // 顶栏用「Box 叠加」而非 Row，标题才能**严格水平居中**。
             //
+            // 顶部拖拽条：MD3 底部抽屉的标准提示，告诉用户"可以往下拉收起"
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp, bottom = 2.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 36.dp, height = 4.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+                )
+            }
+
             // 之前是 Row(返回 + Text(weight 1f, 居中) + 音质)：
             // 左侧固定 48dp、右侧宽度随音质文案变化（「标准」2 字 /「超清母带」4 字），
             // 于是标题会随音质档位左右漂移 —— 换个音质，标题位置就变一次。
@@ -710,7 +785,7 @@ fun PlayerScreen(
                         // （与原先 260dp 基本一致，观感不变），
                         // 矮屏/横屏则相应收窄，为歌词与控制区让出空间。
                         .size(coverSize)
-                        .shadow(24.dp, AppShapes.of(24.dp))
+                        .shadow(coverShadow, AppShapes.of(24.dp))
                         .clip(AppShapes.of(24.dp))
                         // 连续转场：随展开进度由小放大并淡入。
                         // 在 graphicsLayer 的 lambda 内读取 offsetY，
@@ -723,8 +798,9 @@ fun PlayerScreen(
                             }
                             val sc = coverStartScale +
                                 (1f - coverStartScale) * progress
-                            scaleX = sc
-                            scaleY = sc
+                            val breathe = sc * coverBreathe
+                            scaleX = breathe
+                            scaleY = breathe
                             alpha = progress
                         }
                         .clickable(onClick = onOpenLyric),
@@ -943,13 +1019,13 @@ fun PlayerScreen(
                     }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         // 圆形底 + 主色图标，与播放键形成「主次分明的圆形控件组」
+                        // 切歌键：secondaryContainer 填充的胶囊，比圆形更"有体积"，
+                        // 与中央更重的主键形成明确的主次层级（MD3 Expressive 的连接式控制组）
                         Box(
                             modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
-                                )
+                                .size(width = 56.dp, height = 54.dp)
+                                .clip(AppShapes.of(27.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
                                 .clickable { PlaybackManager.previous() },
                             contentAlignment = Alignment.Center,
                         ) {
@@ -957,7 +1033,7 @@ fun PlayerScreen(
                                 imageVector = Icons.Rounded.SkipPrevious,
                                 contentDescription = "上一首",
                                 modifier = Modifier.size(26.dp),
-                                tint = MaterialTheme.colorScheme.onSurface,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
                         }
                     }
@@ -1027,13 +1103,13 @@ fun PlayerScreen(
                     }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         // 圆形底 + 主色图标，与播放键形成「主次分明的圆形控件组」
+                        // 切歌键：secondaryContainer 填充的胶囊，比圆形更"有体积"，
+                        // 与中央更重的主键形成明确的主次层级（MD3 Expressive 的连接式控制组）
                         Box(
                             modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
-                                )
+                                .size(width = 56.dp, height = 54.dp)
+                                .clip(AppShapes.of(27.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
                                 .clickable { PlaybackManager.next() },
                             contentAlignment = Alignment.Center,
                         ) {
@@ -1041,7 +1117,7 @@ fun PlayerScreen(
                                 imageVector = Icons.Rounded.SkipNext,
                                 contentDescription = "下一首",
                                 modifier = Modifier.size(26.dp),
-                                tint = MaterialTheme.colorScheme.onSurface,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
                         }
                     }
@@ -1072,7 +1148,9 @@ fun PlayerScreen(
                                     else Icons.Rounded.FavoriteBorder,
                                     contentDescription = if (liked) "取消喜欢" else "喜欢",
                                     modifier = Modifier.size(26.dp).scale(likeScale),
-                                    tint = if (liked) MaterialTheme.colorScheme.error
+                                    // 喜欢态用色板的 tertiary 而非固定 error 红：
+                                    // 在专辑色温里，固定的 M3 错误红会显得"外来"。
+                                    tint = if (liked) MaterialTheme.colorScheme.tertiary
                                     else MaterialTheme.colorScheme.onSurface,
                                 )
                             }
@@ -1081,6 +1159,7 @@ fun PlayerScreen(
                 }
             }
         }
+    }
     }
     }
 }

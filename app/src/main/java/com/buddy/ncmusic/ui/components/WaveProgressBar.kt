@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -40,8 +42,9 @@ private const val TWO_PI = (2 * PI).toFloat()
  *
  * 视觉构成：
  * - **已播放段**：正弦波形
- * - **未播放段**：细直线（低对比度）
- * - **末端**：跟随波形起伏的进度圆点
+ * - **未播放段**：等粗细直线（4dp 圆头），与波浪形成明确质感对比
+ * - **末端**：MD3 竖直药丸滑块（4×20dp，拖动时增高到 26dp）
+ * - **断口**：滑块两侧各留 5dp，让滑块"浮"在轨道之上而不是黏在末端
  *
  * 播放状态联动：
  * - **播放中**：波形相位持续滚动（流动感），波幅为设定值
@@ -69,6 +72,16 @@ fun WaveProgressBar(
     wavelength: Dp = 36.dp,
     strokeWidth: Dp = 3.5.dp,
     dotRadius: Dp = 5.5.dp,
+    /** 滑块宽度（竖直药丸的窄边） */
+    thumbWidth: Dp = 4.dp,
+    /** 常态滑块高度 */
+    thumbHeight: Dp = 20.dp,
+    /** 拖动时滑块高度（变高 = 被"捏住"的反馈） */
+    thumbHeightDragging: Dp = 26.dp,
+    /** 滑块与两侧轨道之间的断口 */
+    thumbGap: Dp = 5.dp,
+    /** 未播放轨道的粗细 */
+    trackThickness: Dp = 4.dp,
 ) {
     val reduceMotion = rememberReduceMotion()
     val density = LocalDensity.current
@@ -76,6 +89,11 @@ fun WaveProgressBar(
     val wavePx = with(density) { wavelength.toPx() }
     val strokePx = with(density) { strokeWidth.toPx() }
     val dotPx = with(density) { dotRadius.toPx() }
+    val thumbWPx = with(density) { thumbWidth.toPx() }
+    val thumbHPx = with(density) { thumbHeight.toPx() }
+    val thumbHDragPx = with(density) { thumbHeightDragging.toPx() }
+    val thumbGapPx = with(density) { thumbGap.toPx() }
+    val trackPx = with(density) { trackThickness.toPx() }
 
     // ---------- 相位：播放时持续累加，暂停时冻结在当前位置 ----------
     var phase by remember { mutableFloatStateOf(0f) }
@@ -109,6 +127,8 @@ fun WaveProgressBar(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
+            // 高度**不按拖动态算**：26dp 的滑块允许溢出画布上下边缘（Canvas 不裁剪），
+            // 若把容器撑到 39dp，会把上方的歌手名/音质行挤掉。
             .height(amplitude * 2 + dotRadius * 2 + 6.dp)
             .pointerInput(Unit) {
                 detectTapGestures { offset ->
@@ -143,23 +163,32 @@ fun WaveProgressBar(
         val centerY = size.height / 2f
         val playedWidth = width * shown
 
-        // ---------- 未播放段：细直线 ----------
-        if (playedWidth < width - 1f) {
+        // 滑块半宽 + 断口：轨道与波浪都从这两处让开，滑块才"浮"得起来
+        val edge = thumbWPx / 2f + thumbGapPx
+        val waveEnd = (playedWidth - edge).coerceAtLeast(0f)
+        val trackStart = (playedWidth + edge).coerceAtMost(width)
+
+        // ---------- 未播放段：4dp 圆头直线 ----------
+        // 与波浪同粗，靠"直 vs 波"区分状态，而不是靠粗细 ——
+        // 之前用 0.6 倍细线，远看几乎消失，用户读不出剩余时长。
+        if (trackStart < width - 1f) {
             drawLine(
                 color = trackColor,
-                start = Offset(playedWidth + dotPx, centerY),
+                start = Offset(trackStart, centerY),
                 end = Offset(width, centerY),
-                strokeWidth = strokePx * 0.6f,
+                strokeWidth = trackPx,
                 cap = StrokeCap.Round,
             )
         }
 
         // ---------- 已播放段：正弦波（暂停时 waveAmp = 0，即为直线）----------
-        if (playedWidth > 1f) {
+        // 起点门槛设为一个滑块宽度：进度极小时波浪只剩一个圆头，
+        // 会和滑块并排出现两个绿点，看起来像两个可拖拽位置。
+        if (waveEnd > thumbWPx) {
             val path = Path()
             val step = 1.2f
             var x = 0f
-            while (x <= playedWidth) {
+            while (x <= waveEnd) {
                 val y = centerY + waveAmp * sin((x / wavePx) * TWO_PI + phase)
                 if (x == 0f) path.moveTo(x, y) else path.lineTo(x, y)
                 x += step
@@ -173,14 +202,22 @@ fun WaveProgressBar(
                     join = StrokeJoin.Round,
                 ),
             )
-
-            // ---------- 末端圆点：跟随波形起伏 ----------
-            val endY = centerY + waveAmp * sin((playedWidth / wavePx) * TWO_PI + phase)
-            drawCircle(
-                color = playedColor,
-                radius = dotPx,
-                center = Offset(playedWidth, endY),
-            )
         }
+
+        // ---------- 竖直药丸滑块 ----------
+        //
+        // 必须**在波形条件之外**绘制：播放刚开始时 `waveEnd` 被夹到 0，
+        // 若滑块跟着那个 if 一起跳过，进度条前十几秒会完全没有滑块
+        // （实测 00:06 时整条轨道光秃秃的，用户找不到可拖拽的位置）。
+        //
+        // 滑块**不跟随波形起伏**：它是"手可以捏住的东西"，位置要稳定，
+        // 跟着波浪上下抖动会让拖动时的视觉参考不停变化。
+        val h = if (scrubbing != null) thumbHDragPx else thumbHPx
+        drawRoundRect(
+            color = playedColor,
+            topLeft = Offset((playedWidth - thumbWPx / 2f).coerceIn(0f, width - thumbWPx), centerY - h / 2f),
+            size = Size(thumbWPx, h),
+            cornerRadius = CornerRadius(thumbWPx / 2f, thumbWPx / 2f),
+        )
     }
 }
