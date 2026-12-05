@@ -134,8 +134,6 @@ fun rememberBottomSafeSpace(): androidx.compose.ui.unit.Dp {
     val state by prefs.userStateFlow.collectAsState(initial = null)
     val floating = state?.bottomBarStyle == "floating"
 
-    // 悬浮岛真实高度：外层 4×2 + 内层 7×2 + 内容 50 = 72dp，再加 12dp 呼吸
-    val playerSpace = if (hasSong) 84.dp else 0.dp
     if (!floating) {
         return if (hasSong) 84.dp else 8.dp
     }
@@ -144,7 +142,26 @@ fun rememberBottomSafeSpace(): androidx.compose.ui.unit.Dp {
     val navInset = androidx.compose.foundation.layout.WindowInsets.navigationBars
         .asPaddingValues()
         .calculateBottomPadding()
-    return 64.dp + 24.dp + navInset + playerSpace + 8.dp
+    // 只留「药丸自身高度 + 一点收尾间距」。
+    //
+    // 之前是 64 + 24 + navInset + 84(悬浮岛) + 8 ≈ 180dp：
+    // 列表被推得高高的，末端一大片只有页面底色，药丸圆角外侧全是空的，
+    // 看起来像"底栏周围糊了一圈白色遮罩，把内容挡住了"。
+    //
+    // 现在只保证**最后一项能滚到药丸上方**，滚动过程中内容会从药丸下面穿过 ——
+    // 这才是悬浮底栏该有的观感。悬浮岛是浮层，允许压住末尾一点。
+    // = 药丸自身高度 + 系统导航栏，**不多留一毫米**。
+    //
+    // 数值推导：
+    //  · 留白 < 药丸高度（比如 0）：列表末项会被药丸压住一截，滚到底也看不全；
+    //  · 留白 = 药丸高度：末项正好停在药丸顶边，下方那 64dp 由药丸本身填满，
+    //    视觉上既没有空白，末项也完整可见；
+    //  · 留白 > 药丸高度（此前是 180dp：药丸 64 + 上下留白 24 + 悬浮岛 84 + 8）：
+    //    多出来的部分直接是一块纯背景色，就是用户说的
+    //    "圆角外侧糊了一圈白色遮罩，把内容挡住了"。
+    //
+    // 悬浮岛是浮层，不该参与留白计算 —— 它本来就该压住内容。
+    return 64.dp + navInset
 }
 
 /** 带轻量按压缩放动效的 IconButton（Material 3 交互节奏，不使用弹跳过冲）。 */
