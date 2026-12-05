@@ -165,6 +165,28 @@ object PlaybackManager {
     private var currentIndex = -1
 
     /**
+     * 播放队列（对外只读快照）。
+     *
+     * 播放页的「队列」入口需要列出"接下来会播什么"，但 `_queue` 是可变私有列表，
+     * 直接暴露会让 UI 拿到一个随时被内部改写的对象 —— Compose 无法感知变化。
+     * 这里用独立的 StateFlow 推快照：每次队列结构变化时 emit 一份新 list。
+     *
+     * 与 [state] 分开是刻意的：队列只在切歌列表时变，不必跟着播放进度冒泡。
+     */
+    private val _queueFlow = MutableStateFlow<List<Song>>(emptyList())
+    val queueFlow: StateFlow<List<Song>> = _queueFlow.asStateFlow()
+
+    /** 当前曲在队列中的下标（-1 表示尚未起播） */
+    val currentQueueIndexFlow: StateFlow<Int> = _state
+        .map { _queue.indexOfFirst { s -> s.id == it.song?.id } }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.Eagerly, -1)
+
+    private fun publishQueue() {
+        _queueFlow.value = _queue.toList()
+    }
+
+    /**
      * 播放请求序号。
      *
      * 快速切歌时会有多个 `resolveUri` 请求并发在飞，而**先发出的未必先返回**
@@ -444,6 +466,7 @@ object PlaybackManager {
 
         _queue.clear()
         _queue.addAll(snap.queue)
+        publishQueue()
         currentIndex = snap.index
         pendingResumePosition = snap.positionMs
         pendingResumeSongId = song.id
@@ -569,6 +592,7 @@ object PlaybackManager {
             // 这样"下一首"仍然按用户刚点的上下文走
             _queue.clear()
             _queue.addAll(songs)
+            publishQueue()
             currentIndex = startIndex
             if (!desiredPlaying) {
                 desiredPlaying = true
@@ -586,6 +610,7 @@ object PlaybackManager {
 
         _queue.clear()
         _queue.addAll(songs)
+        publishQueue()
         playAt(startIndex)
     }
 

@@ -1,5 +1,9 @@
 package com.buddy.ncmusic.ui.screens.player
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.itemsIndexed
 import com.buddy.ncmusic.ui.components.QualitySheetContent
 import androidx.compose.material3.Switch
 import com.buddy.ncmusic.ui.components.ExpressiveLoadingIndicator
@@ -430,6 +434,7 @@ fun PlayerScreen(
             // 一次性操作，停留在播放器上更符合使用节奏，
             // 也避免为几个动作引入新的导航目的地。
             // ============================================================
+            var showQueue by remember { mutableStateOf(false) }
             val sheetSong = state.song
             if (songDetailSheet && sheetSong != null) {
                 ModalBottomSheet(
@@ -928,6 +933,11 @@ fun PlayerScreen(
                 }
             }
 
+            // 播放队列弹窗
+            if (showQueue) {
+                QueueSheet(onDismiss = { showQueue = false })
+            }
+
             // 进度与控制（紧凑贴近内容区）
             Column(Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
                 // 操作行：左侧「详情」，右侧「分享」—— 两端对称，
@@ -944,6 +954,17 @@ fun PlayerScreen(
                         )
                     }
                     Spacer(Modifier.weight(1f))
+                    // 播放队列：一眼看到"接下来播什么"，也是调整顺序的入口
+                    IconButton(onClick = { showQueue = true }) {
+                        Icon(
+                            imageVector = Icons.Rounded.QueueMusic,
+                            contentDescription = "播放队列",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    // 与「分享」拉开距离：两个 48dp 图标紧挨时点击区几乎连在一起，
+                    // 实测很容易点串（弹出分享失败提示而不是队列）
+                    Spacer(Modifier.width(4.dp))
                     IconButton(onClick = {
                         // 与歌曲详情面板里的分享同一口径：歌名 + 歌手 + 官方链接
                         val text = "${song.name} - ${song.artistNames}\n" +
@@ -1242,4 +1263,83 @@ private fun qualityLabel(q: String): String = when (q) {
     "local" -> "本地"
     // 未知档位不再一律显示「标准」—— 那会把"服务端给了意料外的值"掩盖成正常状态
     else -> AudioQuality.of(q)?.label ?: q
+}
+
+/**
+ * 播放队列弹窗。
+ *
+ * 只做三件事：列出当前队列、标出正在播的那一首、点任意一首跳过去。
+ * 顺序调整（拖动排序）不在这一版范围内 —— 队列多数来自歌单/日推，
+ * 用户改顺序的诉求远低于"看看后面还有什么"。
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QueueSheet(onDismiss: () -> Unit) {
+    val queue by PlaybackManager.queueFlow.collectAsState()
+    val currentIndex by PlaybackManager.currentQueueIndexFlow.collectAsState()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        Text(
+            text = "播放队列 · ${queue.size} 首",
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
+            itemsIndexed(queue, key = { i, song -> "$i-${song.id}" }) { index, song ->
+                val active = index == currentIndex
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            PlaybackManager.playAt(index)
+                            onDismiss()
+                        }
+                        .padding(horizontal = 24.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = (index + 1).toString(),
+                        modifier = Modifier.width(28.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (active) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = song.name,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (active) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = song.artistNames,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (active) {
+                        // 当前曲用一个等号形的三条短线标记，比动画更容易"扫一眼就找到"
+                        Text(
+                            text = "正在播放",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
