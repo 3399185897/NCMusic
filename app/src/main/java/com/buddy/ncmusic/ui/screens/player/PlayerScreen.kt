@@ -814,6 +814,7 @@ fun PlayerScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
+                Box(modifier = Modifier.size(coverSize)) {
                 CoverImage(
                     url = song.coverUrl,
                     modifier = Modifier
@@ -849,6 +850,46 @@ fun PlayerScreen(
                         .clickable(onClick = onOpenLyric),
                     contentDescription = song.name,
                 )
+
+                // 音质角标：贴在封面右上角。
+                //
+                // 此前它在歌手名右侧同行 —— 胶囊偏右破坏了"歌名/歌手居中"的对称，
+                // 而往下挪一行又会撞上此前踩过的坑（360×640dp 屏上新增 32dp 后
+                // 文字被父约束压到 18px 高，直接裁成一条）。
+                //
+                // 放封面角上两个问题都不存在：不占垂直空间，
+                // 语义上也更贴切 —— 它描述的是"这张封面的音质"。
+                //
+                // 底色用半透明黑而不是主题容器色：封面可能是任意明度，
+                // 容器色在浅色封面上会糊成一片。
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp)
+                        .graphicsLayer {
+                            // 跟随封面的展开进度出现，不在转场第一帧就冒出来
+                            val p = if (heightPx > 0f) {
+                                (1f - offsetY.value / heightPx).coerceIn(0f, 1f)
+                            } else {
+                                1f
+                            }
+                            alpha = ((p - 0.55f) / 0.35f).coerceIn(0f, 1f)
+                        }
+                        .clip(CircleShape)
+                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.46f))
+                        .clickable(enabled = !isLocalTrack) { qualitySheetOpen = true }
+                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = qualityText,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        softWrap = false,
+                        color = androidx.compose.ui.graphics.Color.White,
+                    )
+                }
+                }
                 Spacer(Modifier.height(16.dp))
                 // 歌词区固定高度，避免切换音质时布局抖动
                 // 歌词区：当前行 + 翻译 / 下一行 + 翻译，四段完整显示不截断
@@ -948,36 +989,8 @@ fun PlayerScreen(
                                 song.artists.firstOrNull()?.id?.let(onOpenArtist)
                             },
                     )
-                    // 音质胶囊与歌手名同行。
-                    //
-                    // 原计划放到歌手"下方"独立一行，但信息列在 360×640dp 的屏上
-                    // 已经没有余量：新增 32dp 后 Box 被父约束压到 18px 高，
-                    // 文字直接被裁成一条。放在同一行既不增加高度，
-                    // 又保住了"音质属于这首歌"的语义（也更靠近歌名）。
-                    // 码率文本不再单列 —— 胶囊里已经包含档位名，重复反而占宽。
-                    Spacer(Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            // 用 surfaceContainerHigh：surfaceContainer 在浅色底上
-                            // 几乎与背景同色，胶囊只剩文字，看不出"可点"
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .clickable(enabled = !isLocalTrack) { qualitySheetOpen = true }
-                            .padding(horizontal = 10.dp, vertical = 3.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = qualityText,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            softWrap = false,
-                            color = if (isLocalTrack) {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        )
-                    }
+                    // 音质已移到封面右上角角标（见上方），这里不再占位 ——
+                    // 歌名/歌手恢复严格居中。
                 }
             }
 
