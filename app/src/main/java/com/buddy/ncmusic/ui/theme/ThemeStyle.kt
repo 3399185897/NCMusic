@@ -187,7 +187,9 @@ enum class ColorStandard(
 ) {
     SPEC_2021(
         key = "SPEC_2021",
-        label = "SPEC_2021",
+        // label 是给用户看的名字：此前直接写了 "SPEC_2021"，
+        // 界面上出现内部标识符，中文说明却藏在 subtitle 里没人看。
+        label = "经典 2021",
         subtitle = "Material 3 初版，内敛克制",
         chromaScale = 1f,
         primaryTone = 40,
@@ -195,7 +197,7 @@ enum class ColorStandard(
     ),
     SPEC_2025(
         key = "SPEC_2025",
-        label = "SPEC_2025",
+        label = "鲜艳 2025",
         subtitle = "Material 3 Expressive，更亮更饱和",
         chromaScale = 1.18f,
         primaryTone = 45,

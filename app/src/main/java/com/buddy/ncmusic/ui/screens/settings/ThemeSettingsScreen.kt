@@ -207,18 +207,17 @@ fun ThemeSettingsScreen(
                     }
                 }
 
-                SettingRow(
-                    icon = Icons.Rounded.ColorLens,
-                    title = "色彩风格",
-                    subtitle = null,
-                    value = style.key,
-                    onClick = { showStyleDialog = true },
-                )
+                // 「色彩风格」行已删除：上方色板就是它的选择入口，
+                // 再放一行等于同一个设置给两个入口，用户会以为它们是两件事。
+                //
+                // 同时修掉一个显示 bug：value 之前写的是 `style.key` / `spec.key`
+                // （"Vibrant" / "SPEC_2021"），而枚举里明明有中文 label
+                // —— 界面上出现内部标识符，是"看着乱"的直接来源。
                 SettingRow(
                     icon = Icons.Rounded.Tune,
                     title = "色彩标准",
-                    subtitle = null,
-                    value = spec.key,
+                    subtitle = "影响主色明度与整体色度",
+                    value = spec.label,
                     onClick = { showSpecDialog = true },
                 )
                 SettingRow(
