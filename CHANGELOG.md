@@ -9,6 +9,41 @@
 
 ---
 
+## [1.5.0] - 2026-12-05
+
+### Material 3 Expressive 视觉体系（Phase 1–3）
+
+**底层**
+- `md3Scheme()` 放开为 `internal`；新增 `rememberAlbumColorScheme()` ——
+  封面主色作种子派生完整 ColorScheme，饱和度 < 0.12 时返回 null 回落主题色
+- `Type.kt`：headlineLarge 改 ExtraBold + −0.5sp；label/bodySmall 启用 tnum 等宽数字
+- `ExpressiveShapes` 新增 `RoundedPolygonShape` / `.asShape()`，
+  Sunny / Cookie9Sided / SoftBurst 可直接用作容器形状
+- 全站 147 处图标迁到 `Icons.Rounded`
+
+**播放页**
+- 整页裹进专辑色板：上下控件统一色温（此前"上绿下灰"）
+- 三段渐变背景、顶部 DragHandle、封面播放/暂停呼吸缩放 + 阴影联动
+- 切歌键改 secondaryContainer 胶囊；喜欢态改 tertiary
+
+**进度条**
+- 末端圆点 → 竖直药丸滑块（4×20dp，拖动 26dp）+ 两侧 5dp 断口
+- 未播放轨加粗到 4dp；滑块独立绘制，修复早期进度时没有滑块
+
+**MiniPlayer**
+- 外壳改 CircleShape，与底栏同曲率；右侧 3 按钮精简为 2
+- 背景改 albumScheme.secondaryContainer 叠底
+
+**歌词页**
+- 同一套色板 + 三段渐变；上下边缘 DstIn 渐隐
+- 取消左右常驻 48/40dp 占位，解决日文长句孤字折行
+- 区分程序滚动与手动滑动，修复进入时指示线误显示
+
+**三大主 Tab**
+- 我的页：四段纵向平铺 → 2×2 色彩磁贴（Bento Grid），创建的歌单进入首屏
+- 推荐页：新增 Sunny 星形日期徽章
+- 发现页：搜索栏与热搜标签全面去边框
+
 ## [1.4.1] - 2026-11-23
 
 ### 记住上次播放（Issue #5）
