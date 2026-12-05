@@ -1,6 +1,7 @@
 package com.buddy.ncmusic.ui.screens.lyric
 
 import androidx.compose.ui.graphics.toArgb
+import com.buddy.ncmusic.ui.components.EmptyState
 import com.buddy.ncmusic.ui.components.rememberCoverColor
 import com.buddy.ncmusic.ui.theme.AppShapes
 import androidx.compose.ui.graphics.Brush
@@ -324,7 +325,10 @@ fun LyricScreen(onBack: () -> Unit) {
                     Modifier.fillMaxSize().clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("暂无歌词（点击返回）", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    EmptyState(
+                        title = "这首歌还没有歌词",
+                        hint = "点击任意处返回播放器",
+                    )
                 }
             } else {
                 LazyColumn(

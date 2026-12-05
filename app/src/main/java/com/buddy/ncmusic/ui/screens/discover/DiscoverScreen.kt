@@ -12,6 +12,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.OutlinedButton
+import com.buddy.ncmusic.ui.components.EmptyState
 import com.buddy.ncmusic.ui.components.ExpressiveLoadingIndicator
 import com.buddy.ncmusic.ui.components.rememberBottomSafeSpace
 import com.buddy.ncmusic.ui.theme.AppShapes
@@ -281,10 +282,10 @@ fun DiscoverScreen(
                         onRetry = { searchVm.searchNow(query) },
                     )
                 } else if (searched && results.isEmpty() && !searching) {
-                    Text(
-                        text = "没有找到相关歌曲",
-                        modifier = Modifier.padding(24.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    EmptyState(
+                        title = "没有找到「$query」相关的歌曲",
+                        hint = "换个关键词试试，或检查一下拼写",
+                        modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
                     )
                 } else {
                     LazyColumn(

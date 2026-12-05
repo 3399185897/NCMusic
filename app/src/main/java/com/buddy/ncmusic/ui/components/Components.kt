@@ -684,12 +684,19 @@ fun MiniPlayer(
     // 悬浮岛内含封面、环形进度、多个控件，每帧重组会明显掉帧。
     // 保留 State 对象并在 `graphicsLayer { }` 的 lambda 内读取（见下方），
     // 动画就只驱动**绘制阶段**，每帧只重绘、不重组 —— 这是 Compose 动画的关键性能惯例。
+    // 减弱动画模式下直接切换：这条显隐动画在切 Tab 时会跑，
+    // 对开启"移除动画"的用户来说是多余的位移与淡入。
+    val reduceMotion = rememberReduceMotion()
     val visibilityState = animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = if (visible) Md3Motion.Medium1 else Md3Motion.Short4,
-            easing = if (visible) Md3Motion.EmphasizedDecelerate else Md3Motion.EmphasizedAccelerate,
-        ),
+        animationSpec = if (reduceMotion) {
+            androidx.compose.animation.core.snap()
+        } else {
+            tween(
+                durationMillis = if (visible) Md3Motion.Medium1 else Md3Motion.Short4,
+                easing = if (visible) Md3Motion.EmphasizedDecelerate else Md3Motion.EmphasizedAccelerate,
+            )
+        },
         label = "miniPlayerVisibility",
     )
     val hideOffsetPx = with(LocalDensity.current) { 28.dp.toPx() }

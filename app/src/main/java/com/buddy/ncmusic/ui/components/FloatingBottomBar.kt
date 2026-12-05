@@ -83,7 +83,13 @@ fun FloatingBottomBar(
             .navigationBarsPadding()
             // 水平边距与 MiniPlayer 保持一致（同为 16dp），
             // 否则两者宽度不同，悬浮岛与药丸左右错开，观感突兀。
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            // 上方留 12dp 作为"悬浮岛间距"的基准（用户可在设置里继续拉大）；
+            // 下方**不留** —— 之前和上方一样是 12dp，药丸底边与屏幕底之间
+            // 会露出一条页面底色，看起来像"底栏悬空"。
+            // 底部安全区交给 navigationBarsPadding 处理即可。
+            // 底部留 4dp 而不是 0：完全贴底时药丸的**下圆角会被屏幕边缘裁平**，
+            // 变成一块"底部截断的色块"。4dp 刚好让圆角完整露出来，又几乎看不到空隙。
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(

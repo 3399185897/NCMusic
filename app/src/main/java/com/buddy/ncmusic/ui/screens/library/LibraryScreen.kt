@@ -297,7 +297,7 @@ fun LibraryScreen(
         } else if (createdPlaylists.isEmpty()) {
             item {
                 Text(
-                    text = if (userState.isLoggedIn) "暂无歌单" else "登录后同步你的歌单",
+                    text = if (userState.isLoggedIn) "还没有创建歌单" else "登录后同步你的歌单",
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
