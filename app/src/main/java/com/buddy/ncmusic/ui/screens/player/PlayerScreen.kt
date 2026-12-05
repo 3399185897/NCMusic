@@ -1013,6 +1013,7 @@ fun PlayerScreen(
                         onScrub = { ratio -> scrubRatio = ratio },
                         playedColor = coverColor ?: MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.32f),
+                        durationMs = durationMs,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(12.dp))

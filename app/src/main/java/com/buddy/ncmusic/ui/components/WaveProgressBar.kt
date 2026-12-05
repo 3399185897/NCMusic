@@ -1,5 +1,10 @@
 package com.buddy.ncmusic.ui.components
 
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -82,8 +87,11 @@ fun WaveProgressBar(
     thumbGap: Dp = 5.dp,
     /** 未播放轨道的粗细 */
     trackThickness: Dp = 4.dp,
+    /** 总时长（毫秒）。为 0 时不显示拖动气泡 */
+    durationMs: Long = 0L,
 ) {
     val reduceMotion = rememberReduceMotion()
+    val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val ampTargetPx = with(density) { amplitude.toPx() }
     val wavePx = with(density) { wavelength.toPx() }
@@ -213,11 +221,46 @@ fun WaveProgressBar(
         // 滑块**不跟随波形起伏**：它是"手可以捏住的东西"，位置要稳定，
         // 跟着波浪上下抖动会让拖动时的视觉参考不停变化。
         val h = if (scrubbing != null) thumbHDragPx else thumbHPx
+        val thumbX = (playedWidth - thumbWPx / 2f).coerceIn(0f, width - thumbWPx)
         drawRoundRect(
             color = playedColor,
-            topLeft = Offset((playedWidth - thumbWPx / 2f).coerceIn(0f, width - thumbWPx), centerY - h / 2f),
+            topLeft = Offset(thumbX, centerY - h / 2f),
             size = Size(thumbWPx, h),
             cornerRadius = CornerRadius(thumbWPx / 2f, thumbWPx / 2f),
         )
+
+        // ---------- 拖动气泡 ----------
+        //
+        // 只在拖动时出现：手指按住滑块时，滑块本身正被指腹遮住，
+        // 用户读不到精确位置 —— 把时间浮到上方才是唯一可读的位置。
+        if (scrubbing != null && durationMs > 0L) {
+            val ms = (shown * durationMs).toLong()
+            val label = "%02d:%02d".format(ms / 60000, (ms / 1000) % 60)
+            val layout = textMeasurer.measure(
+                text = label,
+                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium),
+            )
+            val padH = 10.dp.toPx()
+            val padV = 4.dp.toPx()
+            val bubbleW = layout.size.width + padH * 2
+            val bubbleH = layout.size.height + padV * 2
+            // 贴边时把气泡推回可见范围，避免跑出屏幕
+            val cx = (thumbX + thumbWPx / 2f).coerceIn(bubbleW / 2f, width - bubbleW / 2f)
+            val top = centerY - thumbHDragPx / 2f - bubbleH - 4.dp.toPx()
+            drawRoundRect(
+                color = playedColor,
+                topLeft = Offset(cx - bubbleW / 2f, top),
+                size = Size(bubbleW, bubbleH),
+                cornerRadius = CornerRadius(bubbleH / 2f, bubbleH / 2f),
+            )
+            drawText(
+                textLayoutResult = layout,
+                color = Color.White,
+                topLeft = Offset(
+                    cx - layout.size.width / 2f,
+                    top + (bubbleH - layout.size.height) / 2f,
+                ),
+            )
+        }
     }
 }
