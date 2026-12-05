@@ -271,6 +271,21 @@ class SettingsViewModel : ViewModel() {
             if (mode.monet) prefs.setCustomColor(0L)
         }
     }
+    /**
+     * 切换配色来源（壁纸取色 / 应用默认）。
+     *
+     * 「自选主题色」不在这里处理 —— 它由色板对话框写 customColor。
+     * 这里只负责把另外两态**互斥**地置好：
+     * 无论切到哪一态都要清掉自选色，否则 NCMusicTheme 里
+     * 「自选色 > 壁纸取色 > 内置」的优先级会让切换看起来没反应。
+     */
+    fun applyColorSource(monet: Boolean) {
+        viewModelScope.launch {
+            prefs.setCustomColor(0L)
+            prefs.setDynamicColor(monet)
+        }
+    }
+
     fun setQuality(v: String) { viewModelScope.launch { prefs.setQuality(v) } }
     fun setWifiQuality(v: String) { viewModelScope.launch { prefs.setWifiQuality(v) } }
     fun setMobileQuality(v: String) { viewModelScope.launch { prefs.setMobileQuality(v) } }

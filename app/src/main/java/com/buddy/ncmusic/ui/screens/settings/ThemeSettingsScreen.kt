@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.screens.settings
 
+import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.rounded.InvertColors
 import androidx.compose.material.icons.rounded.Gradient
@@ -111,11 +112,43 @@ fun ThemeSettingsScreen(
     }
 
     var colorExpanded by remember { mutableStateOf(true) }
-    // 当前颜色模式：由「明暗 + 取色 + AMOLED」三项存储值反推
-    val colorMode = remember(state.themeMode, state.dynamicColor, state.amoled) {
-        ColorMode.from(state.themeMode, state.dynamicColor, state.amoled)
+
+    // ============================================================
+    // 颜色设置的三组控件
+    //
+    // 旧结构把「明暗 × 壁纸取色 × 纯黑」三个**正交**维度塞进一个 7 项单选
+    // （ColorMode 枚举），带来两个问题：
+    //
+    //  1. 组合不完整：3×2×2 = 12 种组合只暴露了 7 个，
+    //     其中 DARK_AMOLED 还强制 monet=true，
+    //     于是「深色 + 纯黑 + 不取色」根本选不到；
+    //  2. 取色来源优先级不可见：NCMusicTheme 里是
+    //     自选色 > 壁纸取色 > 内置，可「自选主题色」不在那个单选里，
+    //     界面会出现「颜色模式：跟随系统」与「自选主题色：蓝色」并存，
+    //     用户不知道哪一行说了算。
+    //
+    // 现在拆成三组独立控件。存储层本来就已经是三个正交字段
+    // （themeMode / dynamicColor / amoled），所以不需要迁移数据。
+    // ============================================================
+    val themeModeLabel = when (state.themeMode) {
+        "light" -> "浅色"
+        "dark" -> "深色"
+        else -> "跟随系统"
     }
-    var showColorModeDialog by remember { mutableStateOf(false) }
+    // 配色来源三态互斥：自选色 > 壁纸取色 > 应用默认（与 NCMusicTheme 的优先级一致）
+    val colorSource = when {
+        state.customColor != 0L -> 2
+        state.dynamicColor -> 1
+        else -> 0
+    }
+    val colorSourceLabel = when (colorSource) {
+        2 -> "自选 · " + (themeSeedColors.firstOrNull { it.first == state.customColor }?.second ?: "自定义")
+        1 -> "壁纸取色"
+        else -> "应用默认"
+    }
+
+    var showThemeModeDialog by remember { mutableStateOf(false) }
+    var showColorSourceDialog by remember { mutableStateOf(false) }
     var showStyleDialog by remember { mutableStateOf(false) }
     var showSpecDialog by remember { mutableStateOf(false) }
     var showSeedDialog by remember { mutableStateOf(false) }
@@ -178,10 +211,24 @@ fun ThemeSettingsScreen(
                 // 模式名最长可到「跟随系统 · 壁纸取色」，与副标题挤在同一行会换行错位。
                 SettingRow(
                     icon = Icons.Rounded.DarkMode,
-                    title = "颜色模式",
-                    subtitle = "当前：${colorMode.label}",
-                    value = "",
-                    onClick = { showColorModeDialog = true },
+                    title = "明暗",
+                    subtitle = "跟随系统 / 浅色 / 深色",
+                    value = themeModeLabel,
+                    onClick = { showThemeModeDialog = true },
+                )
+                SettingRow(
+                    icon = Icons.Rounded.Palette,
+                    title = "配色来源",
+                    subtitle = "三者互斥",
+                    value = colorSourceLabel,
+                    onClick = { showColorSourceDialog = true },
+                )
+                SwitchSettingRow(
+                    icon = Icons.Rounded.Contrast,
+                    title = "纯黑背景",
+                    subtitle = "仅在深色下生效，省电且纯粹",
+                    checked = state.amoled,
+                    onCheckedChange = { vm.setAmoled(it) },
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(start = 70.dp, end = 16.dp),
@@ -220,17 +267,8 @@ fun ThemeSettingsScreen(
                     value = spec.label,
                     onClick = { showSpecDialog = true },
                 )
-                SettingRow(
-                    icon = Icons.Rounded.Colorize,
-                    title = "自选主题色",
-                    subtitle = "改用该色生成配色",
-                    value = if (state.customColor != 0L) {
-                        themeSeedColors.firstOrNull { it.first == state.customColor }?.second ?: "自定义"
-                    } else {
-                        "Monet"
-                    },
-                    onClick = { showSeedDialog = true },
-                )
+                // 「自选主题色」不再单列：它现在是「配色来源」三态之一，
+                // 单独留一行会重新制造"两处都在管配色来源"的困惑。
                 HorizontalDivider(
                     modifier = Modifier.padding(start = 70.dp, end = 16.dp),
                     thickness = 1.dp,
@@ -254,25 +292,72 @@ fun ThemeSettingsScreen(
     }
 
     // ---------- 弹窗 ----------
-    if (showColorModeDialog) {
+    if (showThemeModeDialog) {
         PickerDialog(
-            title = "颜色模式",
-            subtitle = "决定明暗与取色来源，纯黑仅在深色下生效",
-            onDismiss = { showColorModeDialog = false },
+            title = "明暗",
+            subtitle = "只决定界面深浅，与配色来源互不干扰",
+            onDismiss = { showThemeModeDialog = false },
         ) {
-            ColorMode.entries.forEach { item ->
+            listOf(
+                Triple("system", "跟随系统", "跟随系统设置自动切换"),
+                Triple("light", "浅色", "始终使用浅色"),
+                Triple("dark", "深色", "始终使用深色"),
+            ).forEach { (mode, title, sub) ->
                 PickerRow(
-                    selected = item == colorMode,
-                    title = item.label,
-                    subtitle = item.subtitle,
+                    selected = state.themeMode == mode,
+                    title = title,
+                    subtitle = sub,
                     trailing = null,
                     swatch = null,
                     onClick = {
-                        vm.applyColorMode(item)
-                        showColorModeDialog = false
+                        vm.setThemeMode(mode)
+                        showThemeModeDialog = false
                     },
                 )
             }
+        }
+    }
+
+    if (showColorSourceDialog) {
+        PickerDialog(
+            title = "配色来源",
+            subtitle = "三者互斥；整套配色只由选中的这一项决定",
+            onDismiss = { showColorSourceDialog = false },
+        ) {
+            PickerRow(
+                selected = colorSource == 1,
+                title = "壁纸取色",
+                subtitle = "跟随系统壁纸的 Monet 动态取色",
+                trailing = null,
+                swatch = null,
+                onClick = {
+                    vm.applyColorSource(monet = true)
+                    showColorSourceDialog = false
+                },
+            )
+            PickerRow(
+                selected = colorSource == 2,
+                title = "自选主题色",
+                subtitle = "挑一个颜色，用它生成整套配色",
+                trailing = null,
+                swatch = if (state.customColor != 0L) Color(state.customColor) else null,
+                onClick = {
+                    // 不在这里改状态：具体颜色由色板对话框决定
+                    showColorSourceDialog = false
+                    showSeedDialog = true
+                },
+            )
+            PickerRow(
+                selected = colorSource == 0,
+                title = "应用默认",
+                subtitle = "不取色，用应用内置的配色",
+                trailing = null,
+                swatch = null,
+                onClick = {
+                    vm.applyColorSource(monet = false)
+                    showColorSourceDialog = false
+                },
+            )
         }
     }
 
@@ -363,7 +448,9 @@ fun ThemeSettingsScreen(
     if (showSeedDialog) {
         PickerDialog(
             title = "自选主题色",
-            subtitle = "选择后自动关闭 Monet；再次点击已选颜色可恢复默认",
+            // 重构前 Monet 与自选色是"谁覆盖谁"的关系，所以这里写"自动关闭 Monet"；
+            // 现在配色来源是三态互斥，选了自选色自然是第三态，不存在"关掉谁"。
+            subtitle = "用它生成整套配色；再次点击已选颜色可取消自选",
             onDismiss = { showSeedDialog = false },
         ) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
@@ -409,10 +496,13 @@ fun ThemeSettingsScreen(
                 }
                 TextButton(
                     onClick = {
+                        // 只清自选色、不动 Monet：现在两者是并列的三态，
+                        // 用户此前若在用壁纸取色，清掉自选色应当回到壁纸取色，
+                        // 而不是被强行切到"应用默认"。
                         vm.setCustomColor(0L)
                         showSeedDialog = false
                     },
-                ) { Text("恢复默认（跟随 Monet）") }
+                ) { Text("取消自选色") }
             }
         }
     }
