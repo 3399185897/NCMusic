@@ -807,8 +807,27 @@ fun MiniPlayer(
                     )
                 }
 
-                // 上一首不再单独占按钮：整条悬浮岛已支持左滑切歌，
-                // 那个 48dp 的位置还给歌名/歌手后，窄屏上才读得到完整信息。
+                // 上一首：**必须有实体按钮**。
+                //
+                // 之前按"滑动切歌已覆盖"的判断把它删掉了，实际用起来不成立 ——
+                // 左右滑动是个隐藏手势，没有任何视觉提示，用户第一反应仍是找按钮。
+                // 现在加回来，但用 40dp 的紧凑尺寸（而不是原来的 48dp），
+                // 三个按钮一共 128dp，比最早的 144dp 省下 16dp 给歌名。
+                FilledTonalIconButton(
+                    onClick = { PlaybackManager.previous() },
+                    modifier = Modifier.size(40.dp),
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.SkipPrevious,
+                        contentDescription = "上一首",
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Spacer(Modifier.width(2.dp))
 
                 // 播放 / 暂停：实心专辑色圆底，前景按亮度自动选择黑白。
                 FilledIconButton(
@@ -842,7 +861,7 @@ fun MiniPlayer(
 
                 FilledTonalIconButton(
                     onClick = { PlaybackManager.next() },
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(40.dp),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -851,7 +870,7 @@ fun MiniPlayer(
                     Icon(
                         imageVector = Icons.Rounded.SkipNext,
                         contentDescription = "下一首",
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }

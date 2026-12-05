@@ -1,5 +1,10 @@
 package com.buddy.ncmusic.ui.screens.lyric
 
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.toArgb
 import com.buddy.ncmusic.ui.components.EmptyState
 import com.buddy.ncmusic.ui.components.rememberCoverColor
@@ -356,7 +361,7 @@ fun LyricScreen(onBack: () -> Unit) {
                                 blendMode = BlendMode.DstIn,
                             )
                         },
-                    contentPadding = PaddingValues(vertical = 120.dp),
+                    contentPadding = PaddingValues(top = 120.dp, bottom = 150.dp),
                 ) {
                     // 稳定的 key：让 Compose 能复用列表项、跳过未变化的行
                     itemsIndexed(
@@ -394,6 +399,61 @@ fun LyricScreen(onBack: () -> Unit) {
                                 .background(
                                     MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
                                 ),
+                        )
+                    }
+                }
+            }
+
+            // ============================================================
+            // 底部微型控制条
+            //
+            // 歌词页是整屏沉浸的页面，之前想切歌必须退出去到播放器 ——
+            // 一首歌听腻了要按三步才能换。这里放一条半透明胶囊，
+            // 只保留最必要的三个动作；进度细线直接复用列表顶部的时间显示，
+            // 不重复画一条"看上去能动、其实拖不动"的假进度条。
+            // ============================================================
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 18.dp, start = 28.dp, end = 28.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f),
+                shadowElevation = 6.dp,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = { PlaybackManager.previous() }) {
+                        Icon(
+                            imageVector = Icons.Rounded.SkipPrevious,
+                            contentDescription = "上一首",
+                            modifier = Modifier.size(22.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Surface(
+                        onClick = { PlaybackManager.togglePlayPause() },
+                        shape = CircleShape,
+                        color = coverColor ?: MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(44.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (state.isPlaying) Icons.Rounded.Pause
+                                else Icons.Rounded.PlayArrow,
+                                contentDescription = if (state.isPlaying) "暂停" else "播放",
+                                modifier = Modifier.size(22.dp),
+                                tint = androidx.compose.ui.graphics.Color.White,
+                            )
+                        }
+                    }
+                    IconButton(onClick = { PlaybackManager.next() }) {
+                        Icon(
+                            imageVector = Icons.Rounded.SkipNext,
+                            contentDescription = "下一首",
+                            modifier = Modifier.size(22.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
