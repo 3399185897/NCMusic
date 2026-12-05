@@ -1,12 +1,12 @@
 package com.buddy.ncmusic.ui.screens.settings
 
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material.icons.filled.InvertColors
-import androidx.compose.material.icons.filled.Gradient
-import androidx.compose.material.icons.filled.Colorize
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.rounded.InvertColors
+import androidx.compose.material.icons.rounded.Gradient
+import androidx.compose.material.icons.rounded.Colorize
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.graphics.Brush
 import com.buddy.ncmusic.ui.theme.rememberMonetSeed
@@ -34,14 +34,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -140,7 +140,7 @@ fun ThemeSettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
             }
             Text(
                 text = "主题设置",
@@ -167,7 +167,7 @@ fun ThemeSettingsScreen(
 
         // ---------- 颜色 ----------
         ThemeSectionCard(
-            icon = Icons.Default.Palette,
+            icon = Icons.Rounded.Palette,
             title = "颜色",
             subtitle = "Monet、强调色与配色",
             expanded = colorExpanded,
@@ -177,7 +177,7 @@ fun ThemeSettingsScreen(
                 // 当前模式写进副标题，而不是右侧 value：
                 // 模式名最长可到「跟随系统 · 壁纸取色」，与副标题挤在同一行会换行错位。
                 SettingRow(
-                    icon = Icons.Default.DarkMode,
+                    icon = Icons.Rounded.DarkMode,
                     title = "颜色模式",
                     subtitle = "当前：${colorMode.label}",
                     value = "",
@@ -208,21 +208,21 @@ fun ThemeSettingsScreen(
                 }
 
                 SettingRow(
-                    icon = Icons.Default.ColorLens,
+                    icon = Icons.Rounded.ColorLens,
                     title = "色彩风格",
                     subtitle = null,
                     value = style.key,
                     onClick = { showStyleDialog = true },
                 )
                 SettingRow(
-                    icon = Icons.Default.Tune,
+                    icon = Icons.Rounded.Tune,
                     title = "色彩标准",
                     subtitle = null,
                     value = spec.key,
                     onClick = { showSpecDialog = true },
                 )
                 SettingRow(
-                    icon = Icons.Default.Colorize,
+                    icon = Icons.Rounded.Colorize,
                     title = "自选主题色",
                     subtitle = "改用该色生成配色",
                     value = if (state.customColor != 0L) {
@@ -238,7 +238,7 @@ fun ThemeSettingsScreen(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                 )
                 SettingRow(
-                    icon = Icons.Default.Image,
+                    icon = Icons.Rounded.Image,
                     title = "自定义背景",
                     subtitle = "铺在全应用内容之下",
                     value = if (state.customBackground.isNotBlank()) "已设置" else "未设置",
@@ -399,7 +399,7 @@ fun ThemeSettingsScreen(
                         ) {
                             if (selected) {
                                 Icon(
-                                    Icons.Default.Check,
+                                    Icons.Rounded.Check,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp),
@@ -754,7 +754,7 @@ private fun ThemeSectionCard(
                 }
                 if (onToggle != null) {
                     Icon(
-                        imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                         contentDescription = if (expanded) "收起" else "展开",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -822,7 +822,7 @@ private fun SettingRow(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -891,7 +891,7 @@ private fun StyleSwatch(
             ) {
                 if (selected) {
                     Icon(
-                        Icons.Default.Check,
+                        Icons.Rounded.Check,
                         contentDescription = null,
                         tint = scheme.onPrimary,
                         modifier = Modifier.size(14.dp),
@@ -983,7 +983,7 @@ private fun PickerRow(
         }
         if (selected) {
             Icon(
-                Icons.Default.Check,
+                Icons.Rounded.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.size(20.dp),

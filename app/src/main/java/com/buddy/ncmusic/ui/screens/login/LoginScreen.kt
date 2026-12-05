@@ -23,13 +23,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.QrCode2
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Sms
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Phone
+import androidx.compose.material.icons.rounded.QrCode2
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -154,7 +154,7 @@ private fun LoginHero(onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
                 }
                 Text(
                     text = "登录",
@@ -228,7 +228,7 @@ private fun QrLoginContent(
         LoginMessage(message)
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onRefresh) {
-            Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text("刷新二维码")
         }
@@ -238,7 +238,7 @@ private fun QrLoginContent(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(
-                imageVector = Icons.Default.QrCode2,
+                imageVector = Icons.Rounded.QrCode2,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
                 tint = MaterialTheme.colorScheme.primary,
@@ -290,7 +290,7 @@ private fun PhoneLoginContent(
             onValueChange = onPhoneChange,
             modifier = Modifier.fillMaxWidth(),
             label = { Text("手机号") },
-            leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.Phone, contentDescription = null) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         )
@@ -301,7 +301,7 @@ private fun PhoneLoginContent(
                 onValueChange = onPasswordChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("密码") },
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -313,7 +313,7 @@ private fun PhoneLoginContent(
                     onValueChange = onCaptchaChange,
                     modifier = Modifier.weight(1f),
                     label = { Text("验证码") },
-                    leadingIcon = { Icon(Icons.Default.Sms, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Rounded.Sms, contentDescription = null) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
@@ -370,7 +370,7 @@ private fun CookieLoginContent(
             modifier = Modifier.fillMaxWidth().height(180.dp),
             label = { Text("Cookie") },
             placeholder = { Text("MUSIC_U=xxxx; __csrf=xxxx; ...") },
-            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
         )
         LoginMessage(message)
         Spacer(Modifier.height(20.dp))
@@ -403,7 +403,7 @@ private fun LoginMessage(message: String?) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(Icons.Default.ErrorOutline, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.ErrorOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(text, style = MaterialTheme.typography.bodySmall)
             }
         }

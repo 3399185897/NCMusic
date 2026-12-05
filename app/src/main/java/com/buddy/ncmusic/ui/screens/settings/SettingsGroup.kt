@@ -1,15 +1,15 @@
 package com.buddy.ncmusic.ui.screens.settings
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LibraryMusic
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Subtitles
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
@@ -27,14 +27,14 @@ enum class SettingsGroup(
     val label: String,
     val icon: ImageVector,
 ) {
-    ALL("all", "全部", Icons.Default.Settings),
-    APPEARANCE("appearance", "外观", Icons.Default.Palette),
-    PLAYBACK("playback", "播放", Icons.Default.PlayCircle),
-    LYRIC("lyric", "歌词", Icons.Default.Subtitles),
-    AUDIO("audio", "音质", Icons.Default.GraphicEq),
-    STORAGE("storage", "存储", Icons.Default.Storage),
-    ACCOUNT("account", "账号", Icons.Default.Person),
-    ABOUT("about", "关于", Icons.Default.Info),
+    ALL("all", "全部", Icons.Rounded.Settings),
+    APPEARANCE("appearance", "外观", Icons.Rounded.Palette),
+    PLAYBACK("playback", "播放", Icons.Rounded.PlayCircle),
+    LYRIC("lyric", "歌词", Icons.Rounded.Subtitles),
+    AUDIO("audio", "音质", Icons.Rounded.GraphicEq),
+    STORAGE("storage", "存储", Icons.Rounded.Storage),
+    ACCOUNT("account", "账号", Icons.Rounded.Person),
+    ABOUT("about", "关于", Icons.Rounded.Info),
     ;
 
     companion object {

@@ -2,19 +2,19 @@ package com.buddy.ncmusic.ui.screens.playlist
 
 import androidx.compose.foundation.layout.PaddingValues
 import com.buddy.ncmusic.ui.components.rememberBottomSafeSpace
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.buddy.ncmusic.ui.components.ListWithScrollIndicator
 import com.buddy.ncmusic.ui.theme.AppShapes
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,8 +36,8 @@ import kotlinx.coroutines.flow.map
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -90,7 +90,7 @@ fun PlaylistScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
             }
             Text(
                 text = playlist?.name ?: "歌单",
@@ -116,7 +116,7 @@ fun PlaylistScreen(
                     }
                 }) {
                     Icon(
-                        imageVector = if (subscribed) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        imageVector = if (subscribed) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         contentDescription = if (subscribed) "取消收藏" else "收藏歌单",
                         tint = if (subscribed) MaterialTheme.colorScheme.primary
                         else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -184,7 +184,7 @@ fun PlaylistScreen(
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 4.dp),
                                 placeholder = { Text("搜索本歌单（歌名 / 歌手）") },
-                                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                                 singleLine = true,
                                 shape = AppShapes.of(24.dp),
                             )
@@ -281,7 +281,7 @@ private fun PlaylistHeader(
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = onPlayAll, enabled = songCount > 0) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null)
+                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
                     Text("播放全部")
                 }
@@ -299,7 +299,7 @@ private fun PlaylistHeader(
                 ),
             ) {
                 Icon(
-                    imageVector = if (searchOpen) Icons.Default.Close else Icons.Default.Search,
+                    imageVector = if (searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
                     contentDescription = if (searchOpen) "关闭搜索" else "搜索本页",
                     modifier = Modifier.size(20.dp),
                 )
@@ -320,7 +320,7 @@ private fun PlaylistHeader(
                 ) {
                     Icon(
                         // 向下箭头，避免与「播放全部」的三角图标重复
-                        imageVector = Icons.Default.KeyboardArrowDown,
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
                         contentDescription = "定位到正在播放",
                         modifier = Modifier.size(22.dp),
                     )

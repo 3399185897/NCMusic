@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
  */
 
 private var pause: ImageVector? = null
-val Icons.Filled.Pause: ImageVector
+val Icons.Rounded.Pause: ImageVector
     get() {
         if (pause != null) return pause!!
         pause = materialIcon(name = "Filled.Pause") {
@@ -43,7 +43,7 @@ val Icons.Filled.Pause: ImageVector
     }
 
 private var skipNext: ImageVector? = null
-val Icons.Filled.SkipNext: ImageVector
+val Icons.Rounded.SkipNext: ImageVector
     get() {
         if (skipNext != null) return skipNext!!
         skipNext = materialIcon(name = "Filled.SkipNext") {
@@ -67,7 +67,7 @@ val Icons.Filled.SkipNext: ImageVector
     }
 
 private var skipPrevious: ImageVector? = null
-val Icons.Filled.SkipPrevious: ImageVector
+val Icons.Rounded.SkipPrevious: ImageVector
     get() {
         if (skipPrevious != null) return skipPrevious!!
         skipPrevious = materialIcon(name = "Filled.SkipPrevious") {
@@ -89,7 +89,7 @@ val Icons.Filled.SkipPrevious: ImageVector
     }
 
 private var mic: ImageVector? = null
-val Icons.Filled.Mic: ImageVector
+val Icons.Rounded.Mic: ImageVector
     get() {
         if (mic != null) return mic!!
         mic = ImageVector.Builder(
@@ -121,7 +121,7 @@ private fun simpleIcon(name: String, pathData: String): ImageVector =
     }.build()
 
 private var repeat: ImageVector? = null
-val Icons.Filled.Repeat: ImageVector
+val Icons.Rounded.Repeat: ImageVector
     get() {
         if (repeat == null) {
             repeat = simpleIcon(
@@ -133,7 +133,7 @@ val Icons.Filled.Repeat: ImageVector
     }
 
 private var repeatOne: ImageVector? = null
-val Icons.Filled.RepeatOne: ImageVector
+val Icons.Rounded.RepeatOne: ImageVector
     get() {
         if (repeatOne == null) {
             repeatOne = simpleIcon(
@@ -145,7 +145,7 @@ val Icons.Filled.RepeatOne: ImageVector
     }
 
 private var shuffle: ImageVector? = null
-val Icons.Filled.Shuffle: ImageVector
+val Icons.Rounded.Shuffle: ImageVector
     get() {
         if (shuffle == null) {
             shuffle = simpleIcon(
@@ -157,7 +157,7 @@ val Icons.Filled.Shuffle: ImageVector
     }
 
 private var queueMusic: ImageVector? = null
-val Icons.Filled.QueueMusic: ImageVector
+val Icons.Rounded.QueueMusic: ImageVector
     get() {
         if (queueMusic == null) {
             queueMusic = simpleIcon(

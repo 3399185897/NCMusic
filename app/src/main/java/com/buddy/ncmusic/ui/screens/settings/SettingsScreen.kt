@@ -1,27 +1,27 @@
 package com.buddy.ncmusic.ui.screens.settings
 
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Recommend
-import androidx.compose.material.icons.filled.Radar
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material.icons.filled.Equalizer
-import androidx.compose.material.icons.filled.Usb
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Subtitles
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.FormatSize
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.DataUsage
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Recommend
+import androidx.compose.material.icons.rounded.Radar
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.Usb
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.CenterFocusStrong
+import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.DataUsage
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.buddy.ncmusic.util.VipTier
 import com.buddy.ncmusic.ui.components.VipBadge
@@ -34,9 +34,9 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.text.font.FontWeight
 import com.buddy.ncmusic.ui.components.CoverImage
 import com.buddy.ncmusic.util.ApiResult
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Add
 import com.buddy.ncmusic.ui.theme.AppShapes
 import com.buddy.ncmusic.ui.theme.ColorMode
 import androidx.compose.foundation.layout.width
@@ -89,7 +89,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -714,7 +714,7 @@ fun SettingsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
             }
             Text(
                 text = "设置",
@@ -744,7 +744,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Default.Palette)
+                        IconTile(icon = Icons.Rounded.Palette)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("主题设置", style = MaterialTheme.typography.bodyLarge)
@@ -763,7 +763,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -774,7 +774,7 @@ fun SettingsScreen(
                         subtitle = "根据封面主色渲染播放器与悬浮岛；关闭后统一使用主题色",
                         checked = state.playerColorEnabled,
                         onCheckedChange = vm::setPlayerColorEnabled,
-                        icon = Icons.Default.Album,
+                        icon = Icons.Rounded.Album,
                     )
 
                     GroupDivider()
@@ -796,7 +796,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Default.ViewAgenda)
+                        IconTile(icon = Icons.Rounded.ViewAgenda)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("底栏样式", style = MaterialTheme.typography.bodyLarge)
@@ -807,7 +807,7 @@ fun SettingsScreen(
                             )
                         }
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -825,7 +825,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Default.PlayArrow)
+                        IconTile(icon = Icons.Rounded.PlayArrow)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("悬浮岛间距", style = MaterialTheme.typography.bodyLarge)
@@ -838,7 +838,7 @@ fun SettingsScreen(
                         IslandGapPreview(gapDp = state.miniPlayerGap, mini = true)
                         Spacer(Modifier.width(6.dp))
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -856,14 +856,14 @@ fun SettingsScreen(
                         subtitle = "官方账号级雷达，固定精选 7 张并随账号变化",
                         checked = state.homeShowRadar,
                         onCheckedChange = vm::setHomeShowRadar,
-                        icon = Icons.Default.Radar,
+                        icon = Icons.Rounded.Radar,
                     )
                     SwitchRow(
                         title = "推荐歌单",
                         subtitle = "歌单墙以外的个性化歌单列表",
                         checked = state.homeShowRecommend,
                         onCheckedChange = vm::setHomeShowRecommend,
-                        icon = Icons.Default.Recommend,
+                        icon = Icons.Rounded.Recommend,
                     )
                 }
                 GroupDivider()
@@ -924,7 +924,7 @@ fun SettingsScreen(
                 ) {
                     SwitchRow(
                         title = "音量均衡",
-                        icon = Icons.Default.VolumeUp,
+                        icon = Icons.Rounded.VolumeUp,
                         subtitle = "统一不同歌曲响度（响度增强）",
                         checked = state.volumeNormalize,
                         onCheckedChange = vm::setVolumeNormalize,
@@ -976,7 +976,7 @@ fun SettingsScreen(
                     GroupDivider()
                     SwitchRow(
                         title = "均衡器（EQ）",
-                        icon = Icons.Default.Equalizer,
+                        icon = Icons.Rounded.Equalizer,
                         subtitle = "开关总控，点击下方进入曲线调节",
                         checked = state.eqEnabled,
                         onCheckedChange = vm::setEqEnabled,
@@ -990,7 +990,7 @@ fun SettingsScreen(
                     GroupDivider()
                     SwitchRow(
                         title = "USB 独占输出",
-                        icon = Icons.Default.Usb,
+                        icon = Icons.Rounded.Usb,
                         subtitle = usbStatus.ifBlank { "通过 USB 音频设备独占输出（OTG）" },
                         checked = state.usbExclusive,
                         onCheckedChange = vm::setUsbExclusive,
@@ -1006,7 +1006,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Default.Memory)
+                        IconTile(icon = Icons.Rounded.Memory)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("解码模式", style = MaterialTheme.typography.bodyLarge)
@@ -1017,7 +1017,7 @@ fun SettingsScreen(
                             )
                         }
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1055,7 +1055,7 @@ fun SettingsScreen(
                     GroupDivider()
                     SwitchRow(
                         title = "切歌淡入淡出",
-                        icon = Icons.Default.SwapHoriz,
+                        icon = Icons.Rounded.SwapHoriz,
                         subtitle = "切换歌曲时音量渐变过渡，衔接更自然",
                         checked = state.crossfadeEnabled,
                         onCheckedChange = vm::setCrossfadeEnabled,
@@ -1104,7 +1104,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Default.Timer)
+                        IconTile(icon = Icons.Rounded.Timer)
                         Spacer(Modifier.width(14.dp))
                         Text(
                             text = if (state.timerMinutes <= 0) "当前未开启"
@@ -1153,7 +1153,7 @@ fun SettingsScreen(
                 ) {
                     SwitchRow(
                         title = "自动对齐当前歌词",
-                        icon = Icons.Default.CenterFocusStrong,
+                        icon = Icons.Rounded.CenterFocusStrong,
                         subtitle = "进入歌词页时自动定位到正在播放的歌词；滑动浏览后停止操作 3 秒自动切回",
                         checked = state.lyricAutoAlign,
                         onCheckedChange = vm::setLyricAutoAlign,
@@ -1168,7 +1168,7 @@ fun SettingsScreen(
                 ) {
                     SwitchRow(
                         title = "歌词悬浮窗",
-                        icon = Icons.Default.Subtitles,
+                        icon = Icons.Rounded.Subtitles,
                         subtitle = overlayStatus.ifBlank { "在桌面显示当前歌词（需悬浮窗权限）" },
                         checked = state.lyricOverlay,
                         onCheckedChange = vm::setLyricOverlay,
@@ -1177,7 +1177,7 @@ fun SettingsScreen(
                     GroupDivider()
                     SwitchRow(
                         title = "锁定歌词位置",
-                        icon = Icons.Default.Lock,
+                        icon = Icons.Rounded.Lock,
                         subtitle = "锁定后桌面歌词无法拖动（也可点悬浮窗左侧锁图标切换）",
                         checked = state.lyricLocked,
                         onCheckedChange = vm::setLyricLocked,
@@ -1188,7 +1188,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Default.Palette)
+                        IconTile(icon = Icons.Rounded.Palette)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("歌词颜色", style = MaterialTheme.typography.bodyLarge)
@@ -1276,7 +1276,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Default.FormatSize)
+                        IconTile(icon = Icons.Rounded.FormatSize)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("歌词字号", style = MaterialTheme.typography.bodyLarge)
@@ -1331,7 +1331,7 @@ fun SettingsScreen(
                     ) {
                         // 与其他行一致：40dp 方形图标位（此前这一行没有图标，
                         // 在同一张卡里显得"凹进去"一格）
-                        IconTile(icon = Icons.Default.FolderOpen)
+                        IconTile(icon = Icons.Rounded.FolderOpen)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("下载 / 缓存目录", style = MaterialTheme.typography.bodyLarge)
@@ -1361,7 +1361,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Default.DeleteSweep)
+                        IconTile(icon = Icons.Rounded.DeleteSweep)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("当前缓存", style = MaterialTheme.typography.bodyLarge)
@@ -1379,7 +1379,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Default.DataUsage)
+                        IconTile(icon = Icons.Rounded.DataUsage)
                         Spacer(Modifier.width(14.dp))
                         Text(
                             text = "最大缓存大小",
@@ -1739,7 +1739,7 @@ private fun SwitchRow(
                         // ⚠️ 原先用 Add(＋) 旋转 45° 想得到 ✓ —— 但加号转 45° 是「×」，
                         // 于是开启/关闭两个状态都显示成叉，无法区分。
                         // material-icons-extended 已依赖，直接用 Check。
-                        imageVector = if (on) Icons.Default.Check else Icons.Default.Close,
+                        imageVector = if (on) Icons.Rounded.Check else Icons.Rounded.Close,
                         contentDescription = null,
                         modifier = Modifier.size(SwitchDefaults.IconSize),
                     )
@@ -1935,7 +1935,7 @@ private fun QualitySubGroup(
         }
         current?.vip?.let { if (it != VipTier.NONE) VipBadge(it) }
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

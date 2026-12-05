@@ -22,18 +22,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -125,7 +125,7 @@ fun AboutScreen(onBack: () -> Unit) {
         if (available != null) {
             AlertDialog(
                 onDismissRequest = { showUpdateDialog = false },
-                icon = { Icon(Icons.Default.SystemUpdate, contentDescription = null) },
+                icon = { Icon(Icons.Rounded.SystemUpdate, contentDescription = null) },
                 title = { Text("发现新版本 ${available.tag}") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -163,7 +163,7 @@ fun AboutScreen(onBack: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
             }
             Text("关于", style = MaterialTheme.typography.titleMedium)
         }
@@ -185,12 +185,12 @@ fun AboutScreen(onBack: () -> Unit) {
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    InfoTile("版本", versionName, Icons.Default.SystemUpdate, Modifier.weight(1f))
-                    InfoTile("构建", BuildConfig.BUILD_TYPE, Icons.Default.Code, Modifier.weight(1f))
+                    InfoTile("版本", versionName, Icons.Rounded.SystemUpdate, Modifier.weight(1f))
+                    InfoTile("构建", BuildConfig.BUILD_TYPE, Icons.Rounded.Code, Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    InfoTile("系统", "Android 8.0+", Icons.Default.Info, Modifier.weight(1f))
-                    InfoTile("协议", "GPL-3.0", Icons.Default.Security, Modifier.weight(1f))
+                    InfoTile("系统", "Android 8.0+", Icons.Rounded.Info, Modifier.weight(1f))
+                    InfoTile("协议", "GPL-3.0", Icons.Rounded.Security, Modifier.weight(1f))
                 }
             }
 
@@ -201,13 +201,13 @@ fun AboutScreen(onBack: () -> Unit) {
             ) {
                 Column {
                     LinkRow(
-                        icon = Icons.Default.Code,
+                        icon = Icons.Rounded.Code,
                         title = "开源仓库",
                         subtitle = "查看源码与版本记录",
                         onClick = { openUrl(PROJECT_REPO_URL) },
                     )
                     LinkRow(
-                        icon = Icons.Default.BugReport,
+                        icon = Icons.Rounded.BugReport,
                         title = "问题反馈",
                         subtitle = "提交 Bug 或功能建议",
                         onClick = { openUrl(PROJECT_ISSUES_URL) },
@@ -216,7 +216,7 @@ fun AboutScreen(onBack: () -> Unit) {
             }
 
             ExpandableCard(
-                icon = Icons.Default.Security,
+                icon = Icons.Rounded.Security,
                 title = "项目许可",
                 subtitle = "GPL-3.0",
             ) {
@@ -229,7 +229,7 @@ fun AboutScreen(onBack: () -> Unit) {
             }
 
             ExpandableCard(
-                icon = Icons.Default.Code,
+                icon = Icons.Rounded.Code,
                 title = "开源许可",
                 subtitle = "${OPEN_SOURCE_LICENSES.size} 个依赖",
             ) {
@@ -262,7 +262,7 @@ fun AboutScreen(onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Info,
+                        imageVector = Icons.Rounded.Info,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                     )
@@ -328,13 +328,13 @@ private fun AboutHero(
                         )
                         Spacer(Modifier.width(8.dp))
                     } else {
-                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                     }
                     Text("检查更新")
                 }
                 OutlinedButton(onClick = onOpenRepo) {
-                    Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("GitHub")
                 }
@@ -359,7 +359,7 @@ private fun ResultLine(message: String, error: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(
-            imageVector = if (error) Icons.Default.ErrorOutline else Icons.Default.CheckCircle,
+            imageVector = if (error) Icons.Rounded.ErrorOutline else Icons.Rounded.CheckCircle,
             contentDescription = null,
             modifier = Modifier.size(16.dp),
             tint = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
@@ -445,7 +445,7 @@ private fun LinkRow(
                 )
             }
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -498,7 +498,7 @@ private fun ExpandableCard(
                         )
                     }
                     Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
                         contentDescription = if (expanded) "收起" else "展开",
                         modifier = Modifier.size(22.dp).rotate(rotation),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,

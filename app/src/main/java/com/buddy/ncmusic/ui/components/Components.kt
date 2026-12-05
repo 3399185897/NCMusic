@@ -56,8 +56,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -285,7 +285,7 @@ fun SongListItem(
                 modifier = Modifier.size(48.dp),
             ) {
                 Icon(
-                    imageVector = Icons.Default.MoreVert,
+                    imageVector = Icons.Rounded.MoreVert,
                     contentDescription = "歌曲信息",
                     modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -774,7 +774,7 @@ fun MiniPlayer(
                     ),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.SkipPrevious,
+                        imageVector = Icons.Rounded.SkipPrevious,
                         contentDescription = "上一首",
                         modifier = Modifier.size(24.dp),
                     )
@@ -802,8 +802,8 @@ fun MiniPlayer(
                         )
                     } else {
                         Icon(
-                            imageVector = if (playing) Icons.Default.Pause
-                            else Icons.Default.PlayArrow,
+                            imageVector = if (playing) Icons.Rounded.Pause
+                            else Icons.Rounded.PlayArrow,
                             contentDescription = if (playing) "暂停" else "播放",
                             modifier = Modifier.size(24.dp),
                         )
@@ -820,7 +820,7 @@ fun MiniPlayer(
                     ),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.SkipNext,
+                        imageVector = Icons.Rounded.SkipNext,
                         contentDescription = "下一首",
                         modifier = Modifier.size(24.dp),
                     )

@@ -33,9 +33,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.IconButton
@@ -340,7 +340,7 @@ fun DiscoverScreen(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Close,
+                                            imageVector = Icons.Rounded.Close,
                                             contentDescription = "删除该记录",
                                             modifier = Modifier.size(16.dp),
                                         )
@@ -527,16 +527,16 @@ private fun SearchField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         placeholder = { Text("搜索歌曲") },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (value.text.isNotEmpty()) {
                     IconButton(onClick = onClear) {
-                        Icon(Icons.Filled.Clear, contentDescription = "清空搜索")
+                        Icon(Icons.Rounded.Clear, contentDescription = "清空搜索")
                     }
                 }
                 IconButton(onClick = onOpenIdentify) {
-                    Icon(Icons.Filled.Mic, contentDescription = "听歌识曲")
+                    Icon(Icons.Rounded.Mic, contentDescription = "听歌识曲")
                 }
             }
         },

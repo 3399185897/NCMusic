@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -110,7 +110,7 @@ fun IdentifyScreen(onBack: () -> Unit, onPlay: (List<Song>, Int) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
             }
             Text("听歌识曲", style = MaterialTheme.typography.titleMedium)
         }
@@ -146,7 +146,7 @@ fun IdentifyScreen(onBack: () -> Unit, onPlay: (List<Song>, Int) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Mic,
+                        imageVector = Icons.Rounded.Mic,
                         contentDescription = null,
                         modifier = Modifier.size(56.dp),
                         tint = primary,

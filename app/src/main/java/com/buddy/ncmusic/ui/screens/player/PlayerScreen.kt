@@ -4,10 +4,10 @@ import com.buddy.ncmusic.ui.components.QualitySheetContent
 import androidx.compose.material3.Switch
 import com.buddy.ncmusic.ui.components.ExpressiveLoadingIndicator
 import com.buddy.ncmusic.ui.components.DownloadController
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ModalBottomSheet
@@ -68,16 +68,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -333,7 +333,7 @@ fun PlayerScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
                     }
                     Spacer(Modifier.weight(1f))
                     // 音质已移到歌手名下方，顶栏只保留「返回 + 标题」。
@@ -381,7 +381,7 @@ fun PlayerScreen(
 
                         // ---------- 收藏到歌单 ----------
                         DetailAction(
-                            icon = Icons.Filled.Add,
+                            icon = Icons.Rounded.Add,
                             label = "收藏到歌单",
                             enabled = !isLocalTrack,
                         ) {
@@ -485,7 +485,7 @@ fun PlayerScreen(
 
                         // ---------- 下载 ----------
                         DetailAction(
-                            icon = Icons.Filled.Download,
+                            icon = Icons.Rounded.Download,
                             label = "下载歌曲",
                             enabled = !isLocalTrack,
                         ) {
@@ -570,7 +570,7 @@ fun PlayerScreen(
                         }
 
                         // ---------- 分享 ----------
-                        DetailAction(icon = Icons.Filled.Share, label = "分享歌曲") {
+                        DetailAction(icon = Icons.Rounded.Share, label = "分享歌曲") {
                             val share = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(
@@ -602,7 +602,7 @@ fun PlayerScreen(
                             Icon(
                                 // QueueMusic 是 Icons.Filled 的扩展属性，
                                 // 必须带接收者，不能单独引用
-                                imageVector = Icons.Filled.QueueMusic,
+                                imageVector = Icons.Rounded.QueueMusic,
                                 contentDescription = null,
                                 tint = if (overlayOn) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -622,7 +622,7 @@ fun PlayerScreen(
                         }
 
                         // ---------- 关于歌曲 ----------
-                        DetailAction(icon = Icons.Filled.Info, label = "关于歌曲") {
+                        DetailAction(icon = Icons.Rounded.Info, label = "关于歌曲") {
                             showSongInfo = true
                         }
                     }
@@ -862,7 +862,7 @@ fun PlayerScreen(
                 ) {
                     IconButton(onClick = { songDetailSheet = true }) {
                         Icon(
-                            imageVector = Icons.Filled.MoreVert,
+                            imageVector = Icons.Rounded.MoreVert,
                             contentDescription = "歌曲详情",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -883,7 +883,7 @@ fun PlayerScreen(
                         }
                     }) {
                         Icon(
-                            imageVector = Icons.Filled.Share,
+                            imageVector = Icons.Rounded.Share,
                             contentDescription = "分享",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -954,7 +954,7 @@ fun PlayerScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = Icons.Default.SkipPrevious,
+                                imageVector = Icons.Rounded.SkipPrevious,
                                 contentDescription = "上一首",
                                 modifier = Modifier.size(26.dp),
                                 tint = MaterialTheme.colorScheme.onSurface,
@@ -1015,8 +1015,8 @@ fun PlayerScreen(
                                     label = "playIcon",
                                 ) { playing ->
                                     Icon(
-                                        imageVector = if (playing) Icons.Default.Pause
-                                        else Icons.Default.PlayArrow,
+                                        imageVector = if (playing) Icons.Rounded.Pause
+                                        else Icons.Rounded.PlayArrow,
                                         contentDescription = if (playing) "暂停" else "播放",
                                         modifier = Modifier.size(34.dp),
                                         tint = playAccent.contrastOn(),
@@ -1038,7 +1038,7 @@ fun PlayerScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = Icons.Default.SkipNext,
+                                imageVector = Icons.Rounded.SkipNext,
                                 contentDescription = "下一首",
                                 modifier = Modifier.size(26.dp),
                                 tint = MaterialTheme.colorScheme.onSurface,
@@ -1068,8 +1068,8 @@ fun PlayerScreen(
                                 label = "likeIcon",
                             ) { liked ->
                                 Icon(
-                                    imageVector = if (liked) Icons.Filled.Favorite
-                                    else Icons.Filled.FavoriteBorder,
+                                    imageVector = if (liked) Icons.Rounded.Favorite
+                                    else Icons.Rounded.FavoriteBorder,
                                     contentDescription = if (liked) "取消喜欢" else "喜欢",
                                     modifier = Modifier.size(26.dp).scale(likeScale),
                                     tint = if (liked) MaterialTheme.colorScheme.error
@@ -1146,9 +1146,9 @@ private fun formatTime(ms: Long): String {
 }
 
 private fun modeIcon(mode: PlayMode) = when (mode) {
-    PlayMode.SINGLE_LOOP -> Icons.Filled.RepeatOne
-    PlayMode.SHUFFLE -> Icons.Filled.Shuffle
-    else -> Icons.Filled.Repeat
+    PlayMode.SINGLE_LOOP -> Icons.Rounded.RepeatOne
+    PlayMode.SHUFFLE -> Icons.Rounded.Shuffle
+    else -> Icons.Rounded.Repeat
 }
 
 private fun playModeLabel(mode: PlayMode): String = when (mode) {

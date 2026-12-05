@@ -199,7 +199,15 @@ private fun relativeLuminance(argb: Int): Float {
  * 其余容器色仍带主题色调，避免整屏只有黑白两色。
  * error 系列保持 MD3 标准红 —— 错误语义不应随主题色漂移。
  */
-private fun md3Scheme(
+/**
+ * 由种子色派生完整 MD3 色板。
+ *
+ * 可见性从 `private` 放开为 `internal`：播放页 / 歌词页要用同一套算法
+ * 从**专辑封面**派生局部色板（见 `rememberAlbumColorScheme`），
+ * 两边必须走完全相同的 tonal 映射，否则会出现"同一个红，播放页偏暖、
+ * 歌词页偏冷"的割裂。
+ */
+internal fun md3Scheme(
     seed: Color,
     dark: Boolean,
     style: PaletteStyle,

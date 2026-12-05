@@ -27,9 +27,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -38,8 +38,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.ExitToApp
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -181,7 +181,7 @@ fun LibraryScreen(
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Settings,
+                        imageVector = Icons.Rounded.Settings,
                         contentDescription = "设置",
                         modifier = Modifier.size(20.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -316,7 +316,7 @@ fun LibraryScreen(
                         createError = null
                         showCreateDialog = true
                     }) {
-                        Icon(Icons.Default.Add, contentDescription = "新建歌单")
+                        Icon(Icons.Rounded.Add, contentDescription = "新建歌单")
                     }
                 }
             }
@@ -369,7 +369,7 @@ fun LibraryScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Person,
+                        imageVector = Icons.Rounded.Person,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                     )
@@ -418,7 +418,7 @@ private fun AccountPanel(userState: UserState, onLogout: () -> Unit) {
                 )
             } else {
                 Icon(
-                    imageVector = Icons.Default.Person,
+                    imageVector = Icons.Rounded.Person,
                     contentDescription = null,
                     modifier = Modifier.size(64.dp).clip(CircleShape),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -471,7 +471,7 @@ private fun AccountPanel(userState: UserState, onLogout: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                imageVector = Icons.AutoMirrored.Rounded.ExitToApp,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.error,
             )
@@ -505,7 +505,7 @@ private fun LoggedInHeader(userState: UserState, onOpenAccount: () -> Unit) {
             )
         } else {
             Icon(
-                imageVector = Icons.Default.Person,
+                imageVector = Icons.Rounded.Person,
                 contentDescription = null,
                 modifier = Modifier.size(56.dp).clip(CircleShape),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -518,7 +518,7 @@ private fun LoggedInHeader(userState: UserState, onOpenAccount: () -> Unit) {
             style = MaterialTheme.typography.titleMedium,
         )
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
             contentDescription = null,
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -535,7 +535,7 @@ private fun NotLoggedInHeader(onLogin: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = Icons.Default.Person,
+            imageVector = Icons.Rounded.Person,
             contentDescription = null,
             modifier = Modifier.size(56.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -22,6 +22,13 @@ package com.buddy.ncmusic.ui.theme
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.util.fastMap
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import kotlin.math.min
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.circle
@@ -204,3 +211,58 @@ object ExpressiveShapes {
 
     private fun Offset.magnitude(): Float = kotlin.math.sqrt(x * x + y * y)
 }
+
+/**
+ * 把 [RoundedPolygon] 包成 Compose 的 [Shape]。
+ *
+ * `ExpressiveShapes` 里的形状原本只服务于 `Morph`（LoadingIndicator），
+ * 没法直接交给 `Modifier.clip` / `Surface(shape = …)` / `Modifier.background`。
+ * 有了这层适配器，日推日期徽章、榜单前三序号这类"情绪焦点"位
+ * 就能直接套 `Sunny` / `Cookie9Sided` / `SoftBurst`，
+ * 而封面、卡片这些结构性容器继续用 [AppShapes] 的平滑超椭圆 ——
+ * 这正是设计总纲里"静则超椭圆，动则多边形"的落点。
+ *
+ * 路径按 `(宽, 高)` 缓存：`createOutline` 在滚动/重组里会被高频调用，
+ * 每次都重算三次贝塞尔并不划算。形状是归一化坐标，等比居中缩放即可。
+ */
+class RoundedPolygonShape(
+    private val polygon: RoundedPolygon,
+) : Shape {
+
+    private var cachedWidth = -1f
+    private var cachedHeight = -1f
+    private var cachedPath: Path? = null
+
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        if (size.width != cachedWidth || size.height != cachedHeight) {
+            cachedPath = buildPath(size)
+            cachedWidth = size.width
+            cachedHeight = size.height
+        }
+        return Outline.Generic(cachedPath!!)
+    }
+
+    private fun buildPath(size: Size): Path {
+        val side = min(size.width, size.height)
+        val left = (size.width - side) / 2f
+        val top = (size.height - side) / 2f
+        val path = Path()
+        polygon.cubics.forEachIndexed { i, c ->
+            val p0 = Offset(left + c.anchor0X * side, top + c.anchor0Y * side)
+            val p1 = Offset(left + c.control0X * side, top + c.control0Y * side)
+            val p2 = Offset(left + c.control1X * side, top + c.control1Y * side)
+            val p3 = Offset(left + c.anchor1X * side, top + c.anchor1Y * side)
+            if (i == 0) path.moveTo(p0.x, p0.y)
+            path.cubicTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y)
+        }
+        path.close()
+        return path
+    }
+}
+
+/** 便捷入口：`ExpressiveShapes.Sunny.asShape()` */
+fun RoundedPolygon.asShape(): Shape = RoundedPolygonShape(this)

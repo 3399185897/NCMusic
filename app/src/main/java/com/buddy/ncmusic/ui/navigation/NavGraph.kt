@@ -46,12 +46,12 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -139,9 +139,9 @@ private data class TabItem(
 )
 
 private val bottomTabs = listOf(
-    TabItem(Routes.HOME, R.string.tab_home, Icons.Filled.Home, Icons.Outlined.Home),
-    TabItem(Routes.DISCOVER, R.string.tab_discover, Icons.Filled.Search, Icons.Outlined.Search),
-    TabItem(Routes.LIBRARY, R.string.tab_library, Icons.Filled.Person, Icons.Outlined.Person),
+    TabItem(Routes.HOME, R.string.tab_home, Icons.Rounded.Home, Icons.Rounded.Home),
+    TabItem(Routes.DISCOVER, R.string.tab_discover, Icons.Rounded.Search, Icons.Rounded.Search),
+    TabItem(Routes.LIBRARY, R.string.tab_library, Icons.Rounded.Person, Icons.Rounded.Person),
 )
 
 /**
