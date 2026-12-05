@@ -828,6 +828,16 @@ fun PlayerScreen(
                         .fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    if (currentLine.isEmpty() && nextLine.isEmpty()) {
+                        // 这块区域高度固定（避免切音质时抖动），没有歌词时它就是
+                        // 封面与歌名之间的一块空洞。补一行轻量占位把空洞填上，
+                        // 而不是让用户猜"是不是加载失败了"。
+                        Text(
+                            text = "纯音乐 · 暂无歌词",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                        )
+                    }
                     if (currentLine.isNotEmpty()) {
                         // ---- 当前行 ----
                         Text(
@@ -944,7 +954,25 @@ fun PlayerScreen(
             }
 
             // 进度与控制（紧凑贴近内容区）
-            Column(Modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+            //
+            // 展开时控件与封面**同步浮现**，而不是"第一帧就全亮、封面还在长"。
+            // 实测原先的观感是控件先到位、封面慢半拍去追，像两段不同的动画。
+            // 进度在绘制阶段读取，不触发重组。
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 20.dp)
+                    .graphicsLayer {
+                        val p = if (heightPx > 0f) {
+                            (1f - offsetY.value / heightPx).coerceIn(0f, 1f)
+                        } else {
+                            1f
+                        }
+                        // 封面在 0→1 全程缩放；控件取 0.30→0.85 这一段，
+                        // 让它比封面稍晚起步、同时落定，形成一次连贯的"长出来"
+                        alpha = ((p - 0.30f) / 0.55f).coerceIn(0f, 1f)
+                    },
+            ) {
                 // 操作行：左侧「详情」，右侧「分享」—— 两端对称，
                 // 中间留白，避免两个按钮挤在一起抢进度条的注意力。
                 Row(
