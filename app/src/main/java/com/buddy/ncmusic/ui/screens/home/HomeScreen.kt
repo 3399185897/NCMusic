@@ -1,5 +1,8 @@
 package com.buddy.ncmusic.ui.screens.home
 
+import com.buddy.ncmusic.ui.theme.asShape
+import com.buddy.ncmusic.ui.theme.ExpressiveShapes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -271,6 +274,40 @@ private fun HomeHeader(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        // 今日日期徽章：用 ExpressiveShapes.Sunny 做底托。
+        //
+        // 页头原本只有"推荐 + 一行日期文字"，每天长得一模一样，缺乏记忆点。
+        // 给日期一个多边形的容器，既是 MD3 Expressive 的形状语言，也把
+        // "今天"这件事变成了页面的视觉锚点。
+        val cal = remember { java.util.Calendar.getInstance() }
+        val dayOfMonth = cal.get(java.util.Calendar.DAY_OF_MONTH)
+        val weekdayCn = remember(cal) {
+            listOf("日", "一", "二", "三", "四", "五", "六")[
+                cal.get(java.util.Calendar.DAY_OF_WEEK) - 1
+            ]
+        }
+        Box(
+            modifier = Modifier
+                .size(54.dp)
+                .clip(ExpressiveShapes.Sunny.asShape())
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = dayOfMonth.toString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Text(
+                    text = "周$weekdayCn",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f),
+                )
+            }
         }
     }
 }

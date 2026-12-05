@@ -1,5 +1,9 @@
 package com.buddy.ncmusic.ui.screens.discover
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextField
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
@@ -362,10 +366,21 @@ fun DiscoverScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         hotWords.take(12).forEach { word ->
-                            SuggestionChip(
+                            // 无边框胶囊：与上方搜索栏同一语言。
+                            // SuggestionChip 带一圈描边，在这个"全是色块"的页面上
+                            // 会显得像早期的线框控件。
+                            Surface(
                                 onClick = { searchVm.searchNow(word) },
-                                label = { Text(word) },
-                            )
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ) {
+                                Text(
+                                    text = word,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                            }
                         }
                     }
                 }
@@ -522,7 +537,13 @@ private fun SearchField(
     onOpenIdentify: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    OutlinedTextField(
+    // 无边框填充胶囊。
+    //
+    // 原先用 OutlinedTextField：一圈 1dp 描边，与页面上所有 tonal 卡片
+    // （靠 surfaceContainer* 色阶分层、没有描边）语言冲突 ——
+    // 整页只有它一个是"线框"。
+    // 改成实色填充 + 全圆角后，搜索栏变成一块"色块"，与卡片同一套规则。
+    TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
@@ -535,20 +556,36 @@ private fun SearchField(
                         Icon(Icons.Rounded.Clear, contentDescription = "清空搜索")
                     }
                 }
-                IconButton(onClick = onOpenIdentify) {
-                    Icon(Icons.Rounded.Mic, contentDescription = "听歌识曲")
+                // 听歌识曲：独立的 primaryContainer 圆底，
+                // 成为发现页第一个彩色焦点
+                Box(
+                    modifier = Modifier
+                        .padding(end = 6.dp)
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .clickable(onClick = onOpenIdentify),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Mic,
+                        contentDescription = "听歌识曲",
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
                 }
             }
         },
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = CircleShape,
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
         ),
     )
 }

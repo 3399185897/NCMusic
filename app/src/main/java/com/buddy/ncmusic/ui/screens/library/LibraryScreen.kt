@@ -28,6 +28,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
@@ -202,103 +206,70 @@ fun LibraryScreen(
             }
         }
 
-        // 听歌统计
-        item {
-            // 统计卡不再用 primaryContainer：整页只有它是饱和色块，
-            // 与周围的中性卡片放在一起会把"我喜欢的音乐""最近播放"压下去。
-            // 改为中性容器 + 数字用 primary 强调，层级靠字号与颜色区分。
-            Surface(
-                onClick = onOpenStats,
-                shape = AppShapes.of(24.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 4.dp),
-            ) {
+        // ============================================================
+        // Bento Grid：四块高频入口排成 2×2 的色彩积木
+        //
+        // 之前是「统计卡 + 我喜欢的音乐 + 最近播放 + 本地」四段纵向平铺，
+        // 每段还各自顶一个 SectionTitle —— 一屏高度全用来放标题，
+        // 真正的歌单被挤到底栏下面，要翻一屏才看得见。
+        //
+        // 每个磁贴负责一个语义，颜色本身就是层级：
+        // primaryContainer（喜欢）/ secondaryContainer（时长）
+        // surfaceContainerHigh（最近）/ tertiaryContainer（本地）
+        // ============================================================
+        if (userState.isLoggedIn) {
+            item {
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = "累计听歌时长",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        // 时长变化时用交叉淡入代替硬切：
-                        // 这个数字会在听歌过程中增长，"跳变"比"淡入"更刺眼
-                        AnimatedContent(
-                            targetState = formatListenTime(userState.totalListenSeconds),
-                            transitionSpec = {
-                                fadeIn(tween(260)) togetherWith fadeOut(tween(180))
-                            },
-                            label = "listen_time",
-                        ) { text ->
-                            Text(
-                                text = text,
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                    Text(
-                        text = "查看近七日 ›",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                    BentoTile(
+                        title = "我喜欢的音乐",
+                        subtitle = likedPlaylist?.let { "${it.trackCount} 首" } ?: "未同步",
+                        icon = Icons.Rounded.Favorite,
+                        container = MaterialTheme.colorScheme.primaryContainer,
+                        onContent = MaterialTheme.colorScheme.onPrimaryContainer,
+                        onClick = { likedPlaylist?.let { onOpenPlaylist(it.id) } },
+                        modifier = Modifier.weight(1f),
+                    )
+                    BentoTile(
+                        title = "累计听歌",
+                        subtitle = formatListenTime(userState.totalListenSeconds),
+                        icon = Icons.Rounded.GraphicEq,
+                        container = MaterialTheme.colorScheme.secondaryContainer,
+                        onContent = MaterialTheme.colorScheme.onSecondaryContainer,
+                        onClick = onOpenStats,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
-        }
-
-        // 块一：我喜欢的音乐（独立成块）
-        likedPlaylist?.let { liked ->
             item {
-                SectionTitle("我喜欢的音乐")
-            }
-            item {
-                BlockCard {
-                    PlaylistRow(playlist = liked, onClick = { onOpenPlaylist(liked.id) })
-                }
-            }
-        }
-
-        // 块二：最近播放（独立成块）
-        if (userState.isLoggedIn && history.isNotEmpty()) {
-            item {
-                SectionTitle("最近播放")
-            }
-            item {
-                BlockCard {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onOpenHistory)
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CoverImage(
-                            url = history.firstOrNull()?.coverUrl,
-                            modifier = Modifier.size(48.dp).clip(AppShapes.of(8.dp)),
-                            contentDescription = "最近播放",
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text("最近播放", style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                text = "${history.size} 首",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Text(
-                            "\u203a",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    BentoTile(
+                        title = "最近播放",
+                        subtitle = if (history.isEmpty()) "暂无记录" else "${history.size} 首",
+                        icon = Icons.Rounded.Refresh,
+                        container = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        onContent = MaterialTheme.colorScheme.onSurface,
+                        onClick = onOpenHistory,
+                        modifier = Modifier.weight(1f),
+                    )
+                    BentoTile(
+                        title = "本地音乐",
+                        subtitle = "设备曲库",
+                        icon = Icons.Rounded.FolderOpen,
+                        container = MaterialTheme.colorScheme.tertiaryContainer,
+                        onContent = MaterialTheme.colorScheme.onTertiaryContainer,
+                        onClick = onOpenLocal,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
@@ -355,41 +326,6 @@ fun LibraryScreen(
             }
         }
 
-        // 块四：本地歌单（置于底部）
-        item {
-            SectionTitle("本地")
-        }
-        item {
-            BlockCard {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenLocal)
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Person,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("本地歌单", style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            text = "播放设备中的本地音乐",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(
-                        "\u203a",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
     }
     }
 
@@ -668,5 +604,59 @@ private fun BlockCard(content: @Composable () -> Unit) {
             .padding(vertical = 6.dp),
     ) {
         content()
+    }
+}
+
+/**
+ * Bento 磁贴：2 列网格里的一个色彩积木。
+ *
+ * 结构固定为「图标在上、标题+副标题在下」，高度统一 104dp ——
+ * 四个磁贴并排时靠统一的尺寸形成秩序，靠不同的 container 色形成节奏。
+ */
+@Composable
+private fun BentoTile(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    container: androidx.compose.ui.graphics.Color,
+    onContent: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        shape = AppShapes.of(24.dp),
+        color = container,
+        contentColor = onContent,
+        modifier = modifier.height(104.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+                tint = onContent.copy(alpha = 0.85f),
+            )
+            Column {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = onContent.copy(alpha = 0.72f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
 }
