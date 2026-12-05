@@ -1,5 +1,7 @@
 package com.buddy.ncmusic.ui.screens.discover
 
+import com.buddy.ncmusic.ui.theme.asShape
+import com.buddy.ncmusic.ui.theme.ExpressiveShapes
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.material3.TextFieldDefaults
@@ -494,13 +496,48 @@ private fun RankCard(
                     .padding(vertical = 5.dp, horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "${index + 1}",
-                    modifier = Modifier.width(24.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (index < 3) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // 前三名用多边形徽章承载：名次是榜单的情绪焦点，
+                // 按设计总纲「静则超椭圆、动则多边形」，这里该用 ExpressiveShapes。
+                //
+                // 之前只是一个染成 primary 的数字，第一眼分不出"1、2、3"和
+                // "4、5、6" 有什么本质差别。
+                Box(
+                    modifier = Modifier.width(28.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (index < 3) {
+                        val badgeContainer = when (index) {
+                            0 -> MaterialTheme.colorScheme.primaryContainer
+                            1 -> MaterialTheme.colorScheme.secondaryContainer
+                            else -> MaterialTheme.colorScheme.tertiaryContainer
+                        }
+                        val badgeContent = when (index) {
+                            0 -> MaterialTheme.colorScheme.onPrimaryContainer
+                            1 -> MaterialTheme.colorScheme.onSecondaryContainer
+                            else -> MaterialTheme.colorScheme.onTertiaryContainer
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(22.dp)
+                                .clip(ExpressiveShapes.Cookie9Sided.asShape())
+                                .background(badgeContainer),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "${index + 1}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = badgeContent,
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "${index + 1}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 CoverImage(
                     url = song.coverUrl,
                     modifier = Modifier.size(40.dp).clip(AppShapes.of(8.dp)),
