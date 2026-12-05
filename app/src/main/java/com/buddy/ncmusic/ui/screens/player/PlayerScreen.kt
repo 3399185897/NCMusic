@@ -257,6 +257,9 @@ fun PlayerScreen(
     // 灰封面时 albumScheme 为 null，各处 `?: theme.primary` 自动回落主题色，
     // 不会出现"一颗灰按钮"。
     val coverColor = albumScheme?.primary
+
+    // 队列弹窗开关：声明必须早于顶栏（顶栏右侧有队列入口）
+    var showQueue by remember { mutableStateOf(false) }
     // 跳过元信息行（作词/作曲/编曲）：否则歌曲开头几秒，
     // 预览区会把「作曲：银临」当成正在唱的歌词放大显示。
     val currentLyricIndex = remember(state.lyrics, state.position) {
@@ -420,9 +423,40 @@ fun PlayerScreen(
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回")
                     }
                     Spacer(Modifier.weight(1f))
-                    // 音质已移到歌手名下方，顶栏只保留「返回 + 标题」。
-                    // 右侧留出与返回键等宽的空白，配合外层 Box 的居中对齐
-                    Spacer(Modifier.width(48.dp))
+                    // 辅助操作（队列 / 分享 / 详情）放在顶栏右侧。
+                    //
+                    // 之前它们在进度条上方单独占一行：详情在最左、队列与分享在最右，
+                    // 中间大片空白，且与下方五键控制行的列位完全不对齐 ——
+                    // 页面下半部因此出现两套横向节奏，这是"控件乱"的主要来源。
+                    //
+                    // 移上来之后下半部只剩「进度条 + 控制行」两行，
+                    // 辅助操作与主控在层级上也分开了：一个是"关于这首歌"，
+                    // 一个是"控制播放"。
+                    IconButton(
+                        onClick = { showQueue = true },
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.QueueMusic,
+                            contentDescription = "播放队列",
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    // 「分享」不放在顶栏：详情面板里已经有同一入口，
+                    // 顶栏三个 40dp 图标紧挨时实测会点串（想点队列弹出的是分享失败提示）。
+                    // 留在顶栏的只有「队列」与「详情」两个。
+                    IconButton(
+                        onClick = { songDetailSheet = true },
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.MoreVert,
+                            contentDescription = "歌曲详情",
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
                 Text(
                     text = "正在播放",
@@ -439,7 +473,6 @@ fun PlayerScreen(
             // 一次性操作，停留在播放器上更符合使用节奏，
             // 也避免为几个动作引入新的导航目的地。
             // ============================================================
-            var showQueue by remember { mutableStateOf(false) }
             val sheetSong = state.song
             if (songDetailSheet && sheetSong != null) {
                 ModalBottomSheet(
@@ -973,53 +1006,6 @@ fun PlayerScreen(
                         alpha = ((p - 0.30f) / 0.55f).coerceIn(0f, 1f)
                     },
             ) {
-                // 操作行：左侧「详情」，右侧「分享」—— 两端对称，
-                // 中间留白，避免两个按钮挤在一起抢进度条的注意力。
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = { songDetailSheet = true }) {
-                        Icon(
-                            imageVector = Icons.Rounded.MoreVert,
-                            contentDescription = "歌曲详情",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.weight(1f))
-                    // 播放队列：一眼看到"接下来播什么"，也是调整顺序的入口
-                    IconButton(onClick = { showQueue = true }) {
-                        Icon(
-                            imageVector = Icons.Rounded.QueueMusic,
-                            contentDescription = "播放队列",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    // 与「分享」拉开距离：两个 48dp 图标紧挨时点击区几乎连在一起，
-                    // 实测很容易点串（弹出分享失败提示而不是队列）
-                    Spacer(Modifier.width(4.dp))
-                    IconButton(onClick = {
-                        // 与歌曲详情面板里的分享同一口径：歌名 + 歌手 + 官方链接
-                        val text = "${song.name} - ${song.artistNames}\n" +
-                            "https://music.163.com/song?id=${song.id}"
-                        runCatching {
-                            val send = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, text)
-                            }
-                            shareContext.startActivity(
-                                Intent.createChooser(send, "分享歌曲"),
-                            )
-                        }
-                    }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Share,
-                            contentDescription = "分享",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-
                 // 波浪进度条：时间与波形同行（拖动时左侧时间实时跟随）
                 val durationMs = state.duration.coerceAtLeast(1L)
                 var scrubRatio by remember { mutableFloatStateOf(-1f) }
@@ -1063,11 +1049,25 @@ fun PlayerScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    // 五个控件现在都有容器底色，只靠「尺寸 + 色阶」分主次：
+                    // 播放(primary 66dp) > 切歌(secondaryContainer 56×54)
+                    // > 循环/喜欢(surfaceContainerHigh 48dp)
+                    //
+                    // 此前循环与喜欢是**裸图标**，和带容器的切歌键混在一行，
+                    // 看起来像"三个有底、两个没底"，是控件显得杂乱的直接原因。
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        BouncyIconButton(onClick = { PlaybackManager.cycleMode() }) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .clickable { PlaybackManager.cycleMode() },
+                            contentAlignment = Alignment.Center,
+                        ) {
                             Icon(
                                 imageVector = modeIcon(state.mode),
                                 contentDescription = playModeLabel(state.mode),
+                                modifier = Modifier.size(22.dp),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
@@ -1191,7 +1191,14 @@ fun PlayerScreen(
                             ),
                             label = "likeScale",
                         )
-                        BouncyIconButton(onClick = { PlaybackManager.toggleLike() }) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .clickable { PlaybackManager.toggleLike() },
+                            contentAlignment = Alignment.Center,
+                        ) {
                             AnimatedContent(
                                 targetState = state.isLiked,
                                 transitionSpec = {
