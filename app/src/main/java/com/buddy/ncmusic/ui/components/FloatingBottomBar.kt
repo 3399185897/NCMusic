@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import com.buddy.ncmusic.ui.util.Md3Motion
+import com.buddy.ncmusic.ui.util.Md3Spring
 import com.buddy.ncmusic.ui.util.rememberReduceMotion
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
@@ -192,7 +193,7 @@ private fun FloatingBarItemContent(
     // 上下各溢出约 2.9dp，仍在容器内，不会顶破药丸。
     val pillScale by animateFloatAsState(
         targetValue = if (selected) 1.12f else 1f,
-        animationSpec = Md3Motion.spring(reduceMotion, dampingRatio = 0.42f, stiffness = 620f),
+        animationSpec = Md3Motion.spring(reduceMotion, Md3Spring.Bouncy),
         label = "bottom_bar_pill_scale",
     )
 
@@ -275,7 +276,7 @@ private fun FloatingBarItemContent(
                 // 阻尼取 0.62：有轻微回弹（与胶囊呼应），又不至于过冲把文字挤掉。
                 enter = fadeIn(Md3Motion.effects(reduceMotion, Md3Motion.Short3)) +
                     expandHorizontally(
-                        animationSpec = Md3Motion.spring(reduceMotion, 0.62f, 620f),
+                        animationSpec = Md3Motion.spring(reduceMotion, Md3Spring.Snappy),
                     ),
                 exit = fadeOut(Md3Motion.effects(reduceMotion, Md3Motion.Short2)) +
                     shrinkHorizontally(

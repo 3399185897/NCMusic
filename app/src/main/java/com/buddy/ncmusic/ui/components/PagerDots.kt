@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.components
 
+import com.buddy.ncmusic.ui.util.Md3Motion
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -55,7 +56,7 @@ fun PagerDots(
                 animationSpec = if (reduceMotion) {
                     tween(0)
                 } else {
-                    tween(durationMillis = 220, easing = FastOutSlowInEasing)
+                    tween(durationMillis = Md3Motion.Short4, easing = Md3Motion.Standard)
                 },
                 label = "dot$index",
             )

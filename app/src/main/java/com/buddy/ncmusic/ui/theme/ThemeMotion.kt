@@ -2,6 +2,7 @@ package com.buddy.ncmusic.ui.theme
 
 import com.buddy.ncmusic.ui.util.rememberReduceMotion
 import com.buddy.ncmusic.ui.util.Md3Motion
+import com.buddy.ncmusic.ui.util.Md3Spring
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.material3.ColorScheme
@@ -34,7 +35,7 @@ fun ColorScheme.animateAsState(): ColorScheme {
     fun animated(color: Color, name: String): Color = animateColorAsState(
         targetValue = color,
         // spring() 的默认值即 dampingRatio 1.0 / stiffness 400
-        animationSpec = Md3Motion.spring(reduceMotion, 1.0f, 400f),
+        animationSpec = Md3Motion.spring(reduceMotion, Md3Spring.CriticallyDamped),
         label = "theme_$name",
     ).value
 

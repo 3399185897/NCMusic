@@ -125,10 +125,10 @@ fun ExpressiveLoadingIndicator(
             // 这正好实现了官方「落定即开始下一次」的节奏。
             morphProgress.animateTo(
                 targetValue = 1f,
-                animationSpec = spring(
-                    dampingRatio = 0.6f,
-                    stiffness = 200f,
-                ),
+                // 0.6/200 是官方 LoadingIndicator spec 的曲线，不归入预设
+                // （归进去等于擅自改手感）。只统一走 Md3Motion.spring，
+                // 让它在「减弱动画」下也走 snap 分支。
+                animationSpec = Md3Motion.spring(reduceMotion, 0.6f, 200f),
             )
             index = (index + 1) % morphs.size
             spinTurns += 1

@@ -71,6 +71,39 @@ fun isReduceMotionEnabled(context: Context): Boolean {
  * 它属于旧版 Material 的 legacy 曲线，并非 MD3 的 standard/emphasized
  * 令牌。这里集中声明官方数值，避免每个组件各自写一套“近似动画”。
  */
+/**
+ * 一组弹簧参数。
+ *
+ * 单独抽出来是为了让调用点写 `Md3Spring.Gentle` 而不是 `0.65f, 380f` ——
+ * 后者读代码时完全看不出意图，也没法判断"两处用同一个参数是不是巧合"。
+ */
+data class SpringPair(val dampingRatio: Float, val stiffness: Float)
+
+/**
+ * 弹簧预设。
+ *
+ * 这里**只给已存在的参数组合命名，不改变任何数值** ——
+ * 手感是此前逐个调出来的，统一数值等于凭空调参。
+ * 命名解决的是"可读性"：看到 `Bouncy` 就知道这是刻意要回弹，
+ * 而不是随手写的 0.42。
+ */
+object Md3Spring {
+    /** 强调反馈（底栏胶囊弹起）：阻尼低，回弹明显 */
+    val Bouncy = SpringPair(0.42f, 620f)
+
+    /** 空间展开（底栏文字横向展开）：快，几乎不回弹 */
+    val Snappy = SpringPair(0.62f, 620f)
+
+    /** 尺寸/淡入（封面呼吸、阴影联动）：中等回弹 */
+    val Gentle = SpringPair(0.65f, 380f)
+
+    /** 内容尺寸变化（歌词行字号）：接近临界阻尼，只在末尾轻微回弹 */
+    val Soft = SpringPair(0.82f, 420f)
+
+    /** 无回弹（主题色整屏洇开）：阻尼 1.0 */
+    val CriticallyDamped = SpringPair(1.0f, 400f)
+}
+
 object Md3Motion {
     // ---- Easing（数值与 Compose Material3 MotionTokens 1.4.0 一致）----
     val Standard = CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -115,11 +148,18 @@ object Md3Motion {
         reduceMotion: Boolean,
         dampingRatio: Float,
         stiffness: Float,
-    ): FiniteAnimationSpec<T> = if (reduceMotion) {
-        snap()
-    } else {
-        androidx.compose.animation.core.spring(dampingRatio = dampingRatio, stiffness = stiffness)
-    }
+    ): FiniteAnimationSpec<T> = spring(reduceMotion, SpringPair(dampingRatio, stiffness))
+
+    /** 预设版：优先用这个，让调用点表达意图而不是裸参数 */
+    fun <T> spring(reduceMotion: Boolean, pair: SpringPair): FiniteAnimationSpec<T> =
+        if (reduceMotion) {
+            snap()
+        } else {
+            androidx.compose.animation.core.spring(
+                dampingRatio = pair.dampingRatio,
+                stiffness = pair.stiffness,
+            )
+        }
 
     /** 非空间属性（淡入淡出/颜色）默认使用 short4。 */
     fun <T> effects(

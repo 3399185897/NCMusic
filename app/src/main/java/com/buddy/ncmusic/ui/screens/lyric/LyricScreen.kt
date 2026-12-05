@@ -26,6 +26,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.unit.sp
 import com.buddy.ncmusic.ui.util.Md3Motion
+import com.buddy.ncmusic.ui.util.Md3Spring
 import com.buddy.ncmusic.ui.util.rememberReduceMotion
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.runtime.rememberCoroutineScope
@@ -571,7 +572,7 @@ private fun LyricRow(
                 // 字号过渡在「减弱动画」下必须退化为 snap：
                 // 若用 tween(0) 会在切换瞬间既跳字又跳行高，
                 // 视觉上比"直接换行"更突兀。
-                animationSpec = Md3Motion.spring(reduceMotion, 0.82f, 420f),
+                animationSpec = Md3Motion.spring(reduceMotion, Md3Spring.Soft),
                 label = "lyric_font",
             )
             val animatedColor by animateColorAsState(
@@ -592,7 +593,7 @@ private fun LyricRow(
                 Spacer(Modifier.height(4.dp))
                 val transSize by animateFloatAsState(
                     targetValue = if (emphasize) 15f else 13f,
-                    animationSpec = Md3Motion.spring(reduceMotion, 0.82f, 420f),
+                    animationSpec = Md3Motion.spring(reduceMotion, Md3Spring.Soft),
                     label = "lyric_trans_font",
                 )
                 Text(

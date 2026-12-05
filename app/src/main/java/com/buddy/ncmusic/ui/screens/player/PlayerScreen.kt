@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.screens.player
 
+import com.buddy.ncmusic.ui.util.Md3Spring
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterTransition
 import androidx.compose.ui.text.font.FontWeight
@@ -303,13 +304,15 @@ fun PlayerScreen(
         // 传达"音乐在流动 / 静止"的重量感；只在绘制期读取，不触发重组。
         val coverBreathe by animateFloatAsState(
             targetValue = if (state.isPlaying) 1f else 0.94f,
-            animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.65f, stiffness = 380f),
+            animationSpec = Md3Motion.spring(reduceMotion, Md3Spring.Gentle),
             label = "coverBreathe",
         )
         // 阴影同步收敛：暂停时不只是一颗小一点的封面，而是"落下去"了
         val coverShadow by animateDpAsState(
             targetValue = if (state.isPlaying) 24.dp else 10.dp,
-            animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.7f, stiffness = 300f),
+            // 0.7/300 不在预设里：阴影收敛要更"稳"，回弹比 Gentle 少一档。
+            // 保留原值，只统一走 Md3Motion.spring 以内建无障碍分支。
+            animationSpec = Md3Motion.spring(reduceMotion, 0.7f, 300f),
             label = "coverShadow",
         )
         val offsetY = remember { Animatable(0f) }
