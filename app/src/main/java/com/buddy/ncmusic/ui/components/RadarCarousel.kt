@@ -1,5 +1,11 @@
 package com.buddy.ncmusic.ui.components
 
+import com.buddy.ncmusic.ui.util.rememberReduceMotion
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlin.math.abs
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,6 +63,7 @@ fun RadarCarousel(
 ) {
     if (playlists.isEmpty()) return
 
+    val reduceMotion = rememberReduceMotion()
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     // 0.585 ≈ 393dp 屏上的 230dp：一屏只放得下一张主卡，两侧各露 ~64dp 邻卡
     val cardWidth = (screenWidth * 0.585f).coerceIn(210.dp, 300.dp)
@@ -100,7 +107,31 @@ fun RadarCarousel(
                     tonalElevation = 0.dp,
                     modifier = Modifier
                         .width(cardWidth)
-                        .clip(AppShapes.of(26.dp)),
+                        .clip(AppShapes.of(26.dp))
+                        // Hero Carousel 视差：卡片离视口中心越远，越小越淡。
+                        //
+                        // 在 graphicsLayer 的 lambda 内读 layoutInfo ——
+                        // 滑动时它每帧都在变，写在组合体里会每帧重组整张卡；
+                        // 放在绘制阶段则只重绘，成本低一个量级。
+                        .graphicsLayer {
+                            if (!reduceMotion) {
+                                val info = listState.layoutInfo
+                                val vStart = info.viewportStartOffset
+                                val vEnd = info.viewportEndOffset
+                                val vCenter = (vStart + vEnd) / 2f
+                                val vHalf = ((vEnd - vStart) / 2f).coerceAtLeast(1f)
+                                val me = info.visibleItemsInfo.firstOrNull { it.index == index }
+                                val dist = if (me != null) {
+                                    (abs(me.offset + me.size / 2f - vCenter) / vHalf).coerceIn(0f, 1f)
+                                } else {
+                                    1f
+                                }
+                                val sc = 1f - 0.08f * dist
+                                scaleX = sc
+                                scaleY = sc
+                                alpha = 1f - 0.22f * dist
+                            }
+                        },
                 ) {
                     Column(
                         modifier = Modifier.padding(10.dp),
@@ -129,11 +160,14 @@ fun RadarCarousel(
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                             }
-                            // 无底色方向指示：只表达"可进入"，不与封面抢视觉
-                            Text(
-                                text = "›",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            // 无底色方向指示：只表达"可进入"，不与封面抢视觉。
+                            // 用 Rounded 箭头而不是文本 "›" —— 文本字符的字重与
+                            // 基线随字体变化，换系统字体时会错位。
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
