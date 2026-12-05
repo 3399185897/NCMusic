@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.components
 
+import com.buddy.ncmusic.ui.util.Md3Motion
 import com.buddy.ncmusic.ui.util.rememberReduceMotion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -137,7 +138,7 @@ fun ExpressiveLoadingIndicator(
     // 每次变形附带 90° 自转（用同一根弹簧，与变形同步落定）
     val extraSpin by animateFloatAsState(
         targetValue = spinTurns * 90f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 200f),
+        animationSpec = Md3Motion.spring(reduceMotion, 0.6f, 200f),
         label = "expressive_spin",
     )
 

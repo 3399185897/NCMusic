@@ -74,6 +74,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import com.buddy.ncmusic.ui.util.Md3Motion
+import com.buddy.ncmusic.ui.util.rememberReduceMotion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
@@ -1697,6 +1698,7 @@ private fun SwitchRow(
     // 左侧图标（可选）：传了才渲染 IconTile，保持行列对齐
     icon: ImageVector? = null,
 ) {
+    val reduceMotion = rememberReduceMotion()
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1732,7 +1734,10 @@ private fun SwitchRow(
             thumbContent = {
                 AnimatedContent(
                     targetState = checked,
-                    transitionSpec = { fadeIn(tween(110)) togetherWith fadeOut(tween(110)) },
+                    transitionSpec = {
+                        fadeIn(Md3Motion.effects(reduceMotion, Md3Motion.Short2)) togetherWith
+                            fadeOut(Md3Motion.effects(reduceMotion, Md3Motion.Short2))
+                    },
                     label = "switch_thumb",
                 ) { on ->
                     Icon(

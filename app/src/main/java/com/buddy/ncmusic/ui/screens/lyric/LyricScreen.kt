@@ -26,6 +26,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.unit.sp
 import com.buddy.ncmusic.ui.util.Md3Motion
+import com.buddy.ncmusic.ui.util.rememberReduceMotion
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Job
@@ -479,6 +480,7 @@ private fun LyricRow(
     coverColor: Color?,
     onClick: () -> Unit = {},
 ) {
+    val reduceMotion = rememberReduceMotion()
     val emphasize = isCurrent || isFocused
 
     // 颜色策略：
@@ -566,12 +568,15 @@ private fun LyricRow(
             val baseStyle = MaterialTheme.typography.bodyLarge
             val animatedFontSize by animateFloatAsState(
                 targetValue = if (emphasize) 21f else 16f,
-                animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f),
+                // 字号过渡在「减弱动画」下必须退化为 snap：
+                // 若用 tween(0) 会在切换瞬间既跳字又跳行高，
+                // 视觉上比"直接换行"更突兀。
+                animationSpec = Md3Motion.spring(reduceMotion, 0.82f, 420f),
                 label = "lyric_font",
             )
             val animatedColor by animateColorAsState(
                 targetValue = lineColor,
-                animationSpec = tween(Md3Motion.Medium1),
+                animationSpec = Md3Motion.effects(reduceMotion, Md3Motion.Medium1),
                 label = "lyric_color",
             )
             Text(
@@ -587,7 +592,7 @@ private fun LyricRow(
                 Spacer(Modifier.height(4.dp))
                 val transSize by animateFloatAsState(
                     targetValue = if (emphasize) 15f else 13f,
-                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 420f),
+                    animationSpec = Md3Motion.spring(reduceMotion, 0.82f, 420f),
                     label = "lyric_trans_font",
                 )
                 Text(

@@ -1,5 +1,7 @@
 package com.buddy.ncmusic.ui.theme
 
+import com.buddy.ncmusic.ui.util.rememberReduceMotion
+import com.buddy.ncmusic.ui.util.Md3Motion
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.material3.ColorScheme
@@ -24,10 +26,15 @@ import androidx.compose.ui.graphics.Color
  */
 @Composable
 fun ColorScheme.animateAsState(): ColorScheme {
+    // 「减弱动画」下换主题直接换色：48 个 color role 各自跑 spring
+    // 意味着整屏同时"洇开"，这对明确要求减少动态效果的用户是不适的。
+    val reduceMotion = rememberReduceMotion()
+
     @Composable
     fun animated(color: Color, name: String): Color = animateColorAsState(
         targetValue = color,
-        animationSpec = spring(),
+        // spring() 的默认值即 dampingRatio 1.0 / stiffness 400
+        animationSpec = Md3Motion.spring(reduceMotion, 1.0f, 400f),
         label = "theme_$name",
     ).value
 

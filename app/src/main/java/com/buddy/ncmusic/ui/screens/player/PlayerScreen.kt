@@ -1,5 +1,7 @@
 package com.buddy.ncmusic.ui.screens.player
 
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.PaddingValues
@@ -1104,11 +1106,16 @@ fun PlayerScreen(
                                 AnimatedContent(
                                     targetState = state.isPlaying,
                                     transitionSpec = {
-                                        (scaleIn(initialScale = 0.55f) + fadeIn(
-                                            tween(Md3Motion.Short4, easing = Md3Motion.StandardDecelerate),
-                                        )) togetherWith (scaleOut(targetScale = 0.55f) + fadeOut(
-                                            tween(Md3Motion.Short3, easing = Md3Motion.StandardAccelerate),
-                                        ))
+                                        if (reduceMotion) {
+                                            // 减弱动画：图标直接替换，不缩放不淡入
+                                            EnterTransition.None togetherWith ExitTransition.None
+                                        } else {
+                                            (scaleIn(initialScale = 0.55f) + fadeIn(
+                                                tween(Md3Motion.Short4, easing = Md3Motion.StandardDecelerate),
+                                            )) togetherWith (scaleOut(targetScale = 0.55f) + fadeOut(
+                                                tween(Md3Motion.Short3, easing = Md3Motion.StandardAccelerate),
+                                            ))
+                                        }
                                     },
                                     label = "playIcon",
                                 ) { playing ->
@@ -1157,11 +1164,15 @@ fun PlayerScreen(
                             AnimatedContent(
                                 targetState = state.isLiked,
                                 transitionSpec = {
-                                    (scaleIn(initialScale = 0.4f) + fadeIn(
-                                        tween(Md3Motion.Short4, easing = Md3Motion.StandardDecelerate),
-                                    )) togetherWith (scaleOut(targetScale = 0.4f) + fadeOut(
-                                        tween(Md3Motion.Short3, easing = Md3Motion.StandardAccelerate),
-                                    ))
+                                    if (reduceMotion) {
+                                        EnterTransition.None togetherWith ExitTransition.None
+                                    } else {
+                                        (scaleIn(initialScale = 0.4f) + fadeIn(
+                                            tween(Md3Motion.Short4, easing = Md3Motion.StandardDecelerate),
+                                        )) togetherWith (scaleOut(targetScale = 0.4f) + fadeOut(
+                                            tween(Md3Motion.Short3, easing = Md3Motion.StandardAccelerate),
+                                        ))
+                                    }
                                 },
                                 label = "likeIcon",
                             ) { liked ->

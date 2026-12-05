@@ -1,5 +1,7 @@
 package com.buddy.ncmusic.ui.screens.login
 
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -390,7 +392,15 @@ private fun CookieLoginContent(
 
 @Composable
 private fun LoginMessage(message: String?) {
-    AnimatedVisibility(visible = message != null) {
+    // 错误提示的出现/消失也要尊重「减弱动画」：默认的 enter/exit 带尺寸展开
+    val reduceMotion = rememberReduceMotion()
+    AnimatedVisibility(
+        visible = message != null,
+        enter = fadeIn(Md3Motion.effects(reduceMotion)) +
+            expandVertically(Md3Motion.spatial(reduceMotion)),
+        exit = fadeOut(Md3Motion.effects(reduceMotion)) +
+            shrinkVertically(Md3Motion.spatial(reduceMotion)),
+    ) {
         val text = message.orEmpty()
         Surface(
             color = MaterialTheme.colorScheme.errorContainer,

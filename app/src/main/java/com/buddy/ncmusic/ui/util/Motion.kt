@@ -102,6 +102,25 @@ object Md3Motion {
         tween(durationMillis, delayMillis = delayMillis, easing = easing)
     }
 
+    /**
+     * 弹簧动画（统一入口）。
+     *
+     * 为什么需要它：项目里有 14 处 `spring(...)`，参数组合多达 6 种，
+     * 而**每一处**都要手写一遍 `if (reduceMotion) snap() else spring(...)` ——
+     * 这正是「减弱动画」被漏掉的根本原因（审查发现 22 处遗漏）。
+     *
+     * 统一走这里后，调用点只需关心手感参数，无障碍分支由函数内部兜住。
+     */
+    fun <T> spring(
+        reduceMotion: Boolean,
+        dampingRatio: Float,
+        stiffness: Float,
+    ): FiniteAnimationSpec<T> = if (reduceMotion) {
+        snap()
+    } else {
+        androidx.compose.animation.core.spring(dampingRatio = dampingRatio, stiffness = stiffness)
+    }
+
     /** 非空间属性（淡入淡出/颜色）默认使用 short4。 */
     fun <T> effects(
         reduceMotion: Boolean,

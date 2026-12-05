@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import com.buddy.ncmusic.ui.util.Md3Motion
+import com.buddy.ncmusic.ui.util.rememberReduceMotion
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -155,6 +156,11 @@ private fun FloatingBarItemContent(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    // 底栏是全应用触控频率最高的组件之一，它的每一处动画都必须尊重
+    // 「减弱动画」：否则开了系统「移除动画」的用户，切 Tab 时仍会看到
+    // 胶囊弹起、压扁、颜色渐变。
+    val reduceMotion = rememberReduceMotion()
+
     val containerColor by animateColorAsState(
         targetValue = if (selected) {
             MaterialTheme.colorScheme.primary
@@ -162,6 +168,7 @@ private fun FloatingBarItemContent(
             // 与药丸同色 → 视觉上"无底色"，但颜色插值全程不透明
             MaterialTheme.colorScheme.surfaceContainerHighest
         },
+        animationSpec = Md3Motion.effects(reduceMotion),
         label = "bottom_bar_item_container",
     )
     val contentColor by animateColorAsState(
@@ -170,6 +177,7 @@ private fun FloatingBarItemContent(
         } else {
             MaterialTheme.colorScheme.onSurfaceVariant
         },
+        animationSpec = Md3Motion.effects(reduceMotion),
         label = "bottom_bar_item_content",
     )
     // 选中气泡的"弹起"感：整颗胶囊轻微放大。
@@ -184,10 +192,7 @@ private fun FloatingBarItemContent(
     // 上下各溢出约 2.9dp，仍在容器内，不会顶破药丸。
     val pillScale by animateFloatAsState(
         targetValue = if (selected) 1.12f else 1f,
-        animationSpec = spring(
-            dampingRatio = 0.42f,
-            stiffness = 620f,
-        ),
+        animationSpec = Md3Motion.spring(reduceMotion, dampingRatio = 0.42f, stiffness = 620f),
         label = "bottom_bar_pill_scale",
     )
 
@@ -198,8 +203,9 @@ private fun FloatingBarItemContent(
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
         targetValue = if (pressed) 0.92f else 1f,
-        animationSpec = spring(
-            // 按下要跟手（刚度高），松手要有余韵（刚度低）
+        // 按下要跟手（刚度高），松手要有余韵（刚度低）
+        animationSpec = Md3Motion.spring(
+            reduceMotion,
             dampingRatio = 0.6f,
             stiffness = if (pressed) 1400f else 520f,
         ),
@@ -246,8 +252,8 @@ private fun FloatingBarItemContent(
             AnimatedContent(
                 targetState = selected,
                 transitionSpec = {
-                    fadeIn(tween(Md3Motion.Short3)) togetherWith
-                        fadeOut(tween(Md3Motion.Short2))
+                    fadeIn(Md3Motion.effects(reduceMotion, Md3Motion.Short3)) togetherWith
+                        fadeOut(Md3Motion.effects(reduceMotion, Md3Motion.Short2))
                 },
                 label = "bottom_bar_icon",
             ) { isSelected ->
@@ -267,12 +273,18 @@ private fun FloatingBarItemContent(
                 // 原来 pill 是弹性回弹（spring 0.42/620）、文字是线性缓动（tween 230），
                 // 两条时间轴不同步 —— 观感上是"胶囊先胀开、文字后挤进来"的两段动作。
                 // 阻尼取 0.62：有轻微回弹（与胶囊呼应），又不至于过冲把文字挤掉。
-                enter = fadeIn(tween(150)) + expandHorizontally(
-                    animationSpec = spring(dampingRatio = 0.62f, stiffness = 620f),
-                ),
-                exit = fadeOut(tween(80)) + shrinkHorizontally(
-                    animationSpec = tween(110, easing = Md3Motion.EmphasizedAccelerate),
-                ),
+                enter = fadeIn(Md3Motion.effects(reduceMotion, Md3Motion.Short3)) +
+                    expandHorizontally(
+                        animationSpec = Md3Motion.spring(reduceMotion, 0.62f, 620f),
+                    ),
+                exit = fadeOut(Md3Motion.effects(reduceMotion, Md3Motion.Short2)) +
+                    shrinkHorizontally(
+                        animationSpec = Md3Motion.spatial(
+                            reduceMotion,
+                            Md3Motion.Short3,
+                            Md3Motion.EmphasizedAccelerate,
+                        ),
+                    ),
             ) {
                 Text(
                     text = item.label,

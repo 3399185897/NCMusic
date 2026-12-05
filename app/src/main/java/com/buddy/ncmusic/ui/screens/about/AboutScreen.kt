@@ -507,8 +507,10 @@ private fun ExpandableCard(
             }
             AnimatedVisibility(
                 visible = expanded,
-                enter = expandVertically(animationSpec = tween(duration)) + fadeIn(tween(duration)),
-                exit = shrinkVertically(animationSpec = tween(duration)) + fadeOut(tween(duration)),
+                enter = expandVertically(Md3Motion.spatial(reduceMotion, duration)) +
+                    fadeIn(Md3Motion.effects(reduceMotion, duration)),
+                exit = shrinkVertically(Md3Motion.spatial(reduceMotion, duration)) +
+                    fadeOut(Md3Motion.effects(reduceMotion, duration)),
             ) {
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
                     content()

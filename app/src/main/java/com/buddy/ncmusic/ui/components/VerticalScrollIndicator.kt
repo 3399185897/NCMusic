@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.buddy.ncmusic.ui.util.Md3Motion
+import com.buddy.ncmusic.ui.util.rememberReduceMotion
 
 private data class ScrollMetrics(
     val totalItems: Int,
@@ -56,6 +57,7 @@ fun VerticalScrollIndicator(
     indicatorWidth: Dp = 3.dp,
     minIndicatorHeight: Dp = 40.dp,
 ) {
+    val reduceMotion = rememberReduceMotion()
     // 先把布局信息压缩成只影响指示条本身的三个值。
     // 直接在组合中读取 layoutInfo 会让指示条在滚动时逐帧重组；
     // derivedStateOf 只在真正影响滑块几何的字段变化时通知下游。
@@ -87,20 +89,20 @@ fun VerticalScrollIndicator(
 
     val animatedOffset by animateFloatAsState(
         targetValue = offsetFraction,
-        animationSpec = tween(Md3Motion.Short2, easing = Md3Motion.Standard),
+        animationSpec = Md3Motion.effects(reduceMotion, Md3Motion.Short2),
         label = "scrollOffset",
     )
     val animatedFraction by animateFloatAsState(
         targetValue = thumbFraction,
-        animationSpec = tween(Md3Motion.Short4, easing = Md3Motion.Standard),
+        animationSpec = Md3Motion.effects(reduceMotion, Md3Motion.Short4),
         label = "scrollThumb",
     )
     // 滚动时淡入，停止后淡出
     val animatedAlpha by animateFloatAsState(
         targetValue = if (scrolling) 1f else 0f,
-        animationSpec = tween(
+        animationSpec = Md3Motion.effects(
+            reduceMotion,
             if (scrolling) Md3Motion.Short3 else Md3Motion.Medium2,
-            easing = Md3Motion.Standard,
         ),
         label = "scrollAlpha",
     )
