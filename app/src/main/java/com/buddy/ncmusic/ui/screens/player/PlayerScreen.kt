@@ -1,5 +1,11 @@
 package com.buddy.ncmusic.ui.screens.player
 
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material3.HorizontalDivider
 import com.buddy.ncmusic.ui.util.Md3Spring
 import androidx.compose.animation.ExitTransition
@@ -740,17 +746,38 @@ fun PlayerScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { toggleOverlay() }
-                                .padding(horizontal = 24.dp, vertical = 6.dp),
+                                .padding(horizontal = 20.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                // QueueMusic 是 Icons.Filled 的扩展属性，
-                                // 必须带接收者，不能单独引用
-                                imageVector = Icons.Rounded.QueueMusic,
-                                contentDescription = null,
-                                tint = if (overlayOn) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            // 与其它 DetailAction 同一套图标容器。
+                            // 这一行没走 DetailAction（因为右侧要放 Switch），
+                            // 结果它的图标是裸的，夹在四个带容器的操作项中间格外显眼。
+                            //
+                            // 容器色随开关状态变化：开启时用 secondaryContainer，
+                            // 状态在图标上就能读出来，不必只靠右侧的 Switch。
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (overlayOn) {
+                                            MaterialTheme.colorScheme.secondaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceContainerHighest
+                                        },
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    // QueueMusic 是 Icons.Filled 的扩展属性，
+                                    // 必须带接收者，不能单独引用
+                                    imageVector = Icons.Rounded.QueueMusic,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = if (overlayOn) MaterialTheme.colorScheme.onSecondaryContainer
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             Spacer(Modifier.width(16.dp))
                             Text(
                                 text = "桌面歌词",
@@ -801,20 +828,68 @@ fun PlayerScreen(
                     title = { Text("关于歌曲") },
                     text = {
                         Column {
-                            SongInfoRow("歌曲", infoSong.name)
-                            SongInfoRow("歌手", infoSong.artistNames)
-                            infoSong.album?.name?.takeIf { it.isNotBlank() }?.let {
-                                SongInfoRow("专辑", it)
+                            // 头部：封面 + 歌名/歌手，与详情面板同一套语言
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                CoverImage(
+                                    url = infoSong.coverUrl,
+                                    modifier = Modifier.size(56.dp).clip(AppShapes.of(14.dp)),
+                                    contentDescription = null,
+                                )
+                                Spacer(Modifier.width(14.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        text = infoSong.name,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = infoSong.artistNames,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
-                            if (infoSong.duration > 0) {
-                                SongInfoRow("时长", formatTime(infoSong.duration))
+                            Spacer(Modifier.height(16.dp))
+
+                            // 信息卡：每行「图标 + 标签 … 值」
+                            //
+                            // 原来是「标签(96dp) + 值」的两列纯文本，
+                            // 六行连成一张表，没有任何图形层次。
+                            Surface(
+                                shape = AppShapes.of(18.dp),
+                                // 不用 surfaceContainerHigh：AlertDialog 自身的背景就是它，
+                                // 卡片会与弹窗糊成一片，看不出"这是一组信息"。
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                            ) {
+                                Column(Modifier.padding(vertical = 4.dp)) {
+                                    infoSong.album?.name?.takeIf { it.isNotBlank() }?.let {
+                                        SongInfoRow(Icons.Rounded.Album, "专辑", it)
+                                    }
+                                    if (infoSong.duration > 0) {
+                                        SongInfoRow(
+                                            Icons.Rounded.Schedule,
+                                            "时长",
+                                            formatTime(infoSong.duration),
+                                        )
+                                    }
+                                    // 不再显示「官方最高音质」：歌曲对象的码率字段
+                                    // 在多数列表接口中缺失，推算结果不可靠
+                                    AudioQuality.of(state.quality)?.specText?.let {
+                                        SongInfoRow(Icons.Rounded.GraphicEq, "音质规格", it)
+                                    }
+                                    SongInfoRow(
+                                        Icons.Rounded.Tag,
+                                        "歌曲 ID",
+                                        infoSong.id.toString(),
+                                        mono = true,
+                                    )
+                                }
                             }
-                            // 不再显示「官方最高音质」：歌曲对象的码率字段
-                            // 在多数列表接口中缺失，推算结果不可靠
-                            AudioQuality.of(state.quality)?.specText?.let {
-                                SongInfoRow("当前音质规格", it)
-                            }
-                            SongInfoRow("歌曲 ID", infoSong.id.toString())
                         }
                     },
                     confirmButton = {
@@ -1324,22 +1399,44 @@ private fun DetailAction(
     }
 }
 
-/** 「关于歌曲」弹窗里的一行信息 */
+/**
+ * 「关于歌曲」弹窗里的一行信息：图标 + 标签 … 值。
+ *
+ * 值右对齐而不是紧跟标签：标签长度差异大（「专辑」2 字 vs「音质规格」4 字），
+ * 左对齐会让右侧的值参差不齐。ID 用等宽字体，数字不跳动。
+ */
 @Composable
-private fun SongInfoRow(label: String, value: String) {
+private fun SongInfoRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    value: String,
+    mono: Boolean = false,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(12.dp))
         Text(
             text = label,
-            modifier = Modifier.width(96.dp),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Spacer(Modifier.weight(1f))
         Text(
             text = value,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
+            textAlign = TextAlign.End,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
     }
 }
