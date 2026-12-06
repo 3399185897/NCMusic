@@ -760,7 +760,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.Palette)
+                        IconTile(icon = Icons.Rounded.Palette, tone = IconTone.Primary)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("主题设置", style = MaterialTheme.typography.bodyLarge)
@@ -791,6 +791,7 @@ fun SettingsScreen(
                         checked = state.playerColorEnabled,
                         onCheckedChange = vm::setPlayerColorEnabled,
                         icon = Icons.Rounded.Album,
+                        tone = IconTone.Primary,
                     )
 
                     GroupDivider()
@@ -812,7 +813,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.ViewAgenda)
+                        IconTile(icon = Icons.Rounded.ViewAgenda, tone = IconTone.Primary)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("底栏样式", style = MaterialTheme.typography.bodyLarge)
@@ -841,7 +842,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.PlayArrow)
+                        IconTile(icon = Icons.Rounded.PlayArrow, tone = IconTone.Primary)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("悬浮岛间距", style = MaterialTheme.typography.bodyLarge)
@@ -873,6 +874,7 @@ fun SettingsScreen(
                         checked = state.homeShowRadar,
                         onCheckedChange = vm::setHomeShowRadar,
                         icon = Icons.Rounded.Radar,
+                        tone = IconTone.Secondary,
                     )
                     SwitchRow(
                         title = "推荐歌单",
@@ -880,6 +882,7 @@ fun SettingsScreen(
                         checked = state.homeShowRecommend,
                         onCheckedChange = vm::setHomeShowRecommend,
                         icon = Icons.Rounded.Recommend,
+                        tone = IconTone.Secondary,
                     )
                 }
                 GroupDivider()
@@ -941,6 +944,7 @@ fun SettingsScreen(
                     SwitchRow(
                         title = "音量均衡",
                         icon = Icons.Rounded.VolumeUp,
+                        tone = IconTone.Primary,
                         subtitle = "统一不同歌曲响度（响度增强）",
                         checked = state.volumeNormalize,
                         onCheckedChange = vm::setVolumeNormalize,
@@ -993,6 +997,7 @@ fun SettingsScreen(
                     SwitchRow(
                         title = "均衡器（EQ）",
                         icon = Icons.Rounded.Equalizer,
+                        tone = IconTone.Primary,
                         subtitle = "开关总控，点击下方进入曲线调节",
                         checked = state.eqEnabled,
                         onCheckedChange = vm::setEqEnabled,
@@ -1007,6 +1012,7 @@ fun SettingsScreen(
                     SwitchRow(
                         title = "USB 独占输出",
                         icon = Icons.Rounded.Usb,
+                        tone = IconTone.Primary,
                         subtitle = usbStatus.ifBlank { "通过 USB 音频设备独占输出（OTG）" },
                         checked = state.usbExclusive,
                         onCheckedChange = vm::setUsbExclusive,
@@ -1022,7 +1028,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.Memory)
+                        IconTile(icon = Icons.Rounded.Memory, tone = IconTone.Secondary)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("解码模式", style = MaterialTheme.typography.bodyLarge)
@@ -1072,6 +1078,7 @@ fun SettingsScreen(
                     SwitchRow(
                         title = "切歌淡入淡出",
                         icon = Icons.Rounded.SwapHoriz,
+                        tone = IconTone.Primary,
                         subtitle = "切换歌曲时音量渐变过渡，衔接更自然",
                         checked = state.crossfadeEnabled,
                         onCheckedChange = vm::setCrossfadeEnabled,
@@ -1120,7 +1127,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.Timer)
+                        IconTile(icon = Icons.Rounded.Timer, tone = IconTone.Secondary)
                         Spacer(Modifier.width(14.dp))
                         Text(
                             text = if (state.timerMinutes <= 0) "当前未开启"
@@ -1170,6 +1177,7 @@ fun SettingsScreen(
                     SwitchRow(
                         title = "自动对齐当前歌词",
                         icon = Icons.Rounded.CenterFocusStrong,
+                        tone = IconTone.Tertiary,
                         subtitle = "进入歌词页时自动定位到正在播放的歌词；滑动浏览后停止操作 3 秒自动切回",
                         checked = state.lyricAutoAlign,
                         onCheckedChange = vm::setLyricAutoAlign,
@@ -1185,6 +1193,7 @@ fun SettingsScreen(
                     SwitchRow(
                         title = "歌词悬浮窗",
                         icon = Icons.Rounded.Subtitles,
+                        tone = IconTone.Tertiary,
                         subtitle = overlayStatus.ifBlank { "在桌面显示当前歌词（需悬浮窗权限）" },
                         checked = state.lyricOverlay,
                         onCheckedChange = vm::setLyricOverlay,
@@ -1194,6 +1203,7 @@ fun SettingsScreen(
                     SwitchRow(
                         title = "锁定歌词位置",
                         icon = Icons.Rounded.Lock,
+                        tone = IconTone.Tertiary,
                         subtitle = "锁定后桌面歌词无法拖动（也可点悬浮窗左侧锁图标切换）",
                         checked = state.lyricLocked,
                         onCheckedChange = vm::setLyricLocked,
@@ -1204,7 +1214,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.Palette)
+                        IconTile(icon = Icons.Rounded.Palette, tone = IconTone.Tertiary)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("歌词颜色", style = MaterialTheme.typography.bodyLarge)
@@ -1292,7 +1302,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.FormatSize)
+                        IconTile(icon = Icons.Rounded.FormatSize, tone = IconTone.Tertiary)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("歌词字号", style = MaterialTheme.typography.bodyLarge)
@@ -1347,7 +1357,7 @@ fun SettingsScreen(
                     ) {
                         // 与其他行一致：40dp 方形图标位（此前这一行没有图标，
                         // 在同一张卡里显得"凹进去"一格）
-                        IconTile(icon = Icons.Rounded.FolderOpen)
+                        IconTile(icon = Icons.Rounded.FolderOpen, tone = IconTone.Neutral)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("下载 / 缓存目录", style = MaterialTheme.typography.bodyLarge)
@@ -1377,7 +1387,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.DeleteSweep)
+                        IconTile(icon = Icons.Rounded.DeleteSweep, tone = IconTone.Neutral)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("当前缓存", style = MaterialTheme.typography.bodyLarge)
@@ -1395,7 +1405,7 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.DataUsage)
+                        IconTile(icon = Icons.Rounded.DataUsage, tone = IconTone.Neutral)
                         Spacer(Modifier.width(14.dp))
                         Text(
                             text = "最大缓存大小",
@@ -1682,25 +1692,49 @@ private fun SectionCard(
  * 让每一行有稳定的视觉锚点；相比纯文字行，浏览时更容易按图标定位。
  */
 @Composable
+/**
+ * 条目左侧的图标底托。
+ *
+ * 容器色可传：此前 11 处调用全部固定 primaryContainer，
+ * 整页图标是一整列相同的浅蓝，分组之间没有任何视觉区分。
+ * 现在按语义分组上色 —— 同组同色、组间换色相，
+ * 扫一眼就知道哪些设置属于同一类。
+ */
 private fun IconTile(
     icon: ImageVector,
     contentDescription: String? = null,
+    tone: IconTone = IconTone.Primary,
 ) {
+    val container = when (tone) {
+        IconTone.Primary -> MaterialTheme.colorScheme.primaryContainer
+        IconTone.Secondary -> MaterialTheme.colorScheme.secondaryContainer
+        IconTone.Tertiary -> MaterialTheme.colorScheme.tertiaryContainer
+        IconTone.Neutral -> MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    val content = when (tone) {
+        IconTone.Primary -> MaterialTheme.colorScheme.onPrimaryContainer
+        IconTone.Secondary -> MaterialTheme.colorScheme.onSecondaryContainer
+        IconTone.Tertiary -> MaterialTheme.colorScheme.onTertiaryContainer
+        IconTone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
     Box(
         modifier = Modifier
             .size(40.dp)
             .clip(AppShapes.of(12.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .background(container),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = content,
             modifier = Modifier.size(22.dp),
         )
     }
 }
+
+/** 图标底托的色阶：按设置分组选用 */
+enum class IconTone { Primary, Secondary, Tertiary, Neutral }
 
 @Composable
 private fun SwitchRow(
@@ -1712,6 +1746,8 @@ private fun SwitchRow(
     enabled: Boolean = true,
     // 左侧图标（可选）：传了才渲染 IconTile，保持行列对齐
     icon: ImageVector? = null,
+    // 图标底托色阶：必须与同组其它条目一致，否则一组之内会出现两种底色
+    tone: IconTone = IconTone.Primary,
 ) {
     val reduceMotion = rememberReduceMotion()
     Row(
@@ -1719,7 +1755,7 @@ private fun SwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            IconTile(icon = icon)
+            IconTile(icon = icon, tone = tone)
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {

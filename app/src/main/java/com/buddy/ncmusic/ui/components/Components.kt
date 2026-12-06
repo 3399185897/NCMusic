@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.components
 
+import com.buddy.ncmusic.ui.theme.AppShapes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.asPaddingValues
@@ -235,7 +236,23 @@ fun SongListItem(
     val currentSongId by PlaybackManager.currentSongIdFlow.collectAsState()
     val playing by PlaybackManager.isPlayingFlow.collectAsState()
     // 仅在「当前歌曲且正在播放」时显示跳动动效
-    val isCurrent = currentSongId == song.id && playing
+    // 拆成两层，语义不同：
+    //  · isCurrentSong —— 这首是当前曲目（暂停时也成立）
+    //  · isPlayingNow  —— 正在播它
+    //
+    // 此前只有 `currentSongId == song.id && playing` 一个条件，
+    // 后果是「暂停后当前歌曲在长列表里彻底失去标识」，
+    // 用户切走再回来找不到自己听到哪了。
+    val isCurrentSong = currentSongId == song.id
+    val isPlayingNow = isCurrentSong && playing
+
+    // 当前曲目的行底色与文字色在绘制阶段取，避免每帧重组
+    val currentRowBg = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.42f)
+    val nameColor = if (isCurrentSong) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
     // drawBehind 是绘制阶段读取，颜色必须先在这里取好
     val dividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
 
@@ -261,6 +278,10 @@ fun SongListItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .clip(AppShapes.of(16.dp))
+                // 当前曲目整行染色：在 300 首的列表里一眼定位"我听到哪了"，
+                // 而不是靠左侧那个 3 条竖线的指示器去逐行找
+                .background(if (isCurrentSong) currentRowBg else Color.Transparent)
                 .combinedClickable(onClick = onClick, onLongClick = { showDetail = true })
                 .heightIn(min = 64.dp)
                 .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
@@ -272,7 +293,7 @@ fun SongListItem(
                 contentDescription = song.name,
             )
             Spacer(Modifier.width(12.dp))
-            if (isCurrent) {
+            if (isPlayingNow) {
                 PlayingIndicator(color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(8.dp))
             }
@@ -283,7 +304,7 @@ fun SongListItem(
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = nameColor,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(

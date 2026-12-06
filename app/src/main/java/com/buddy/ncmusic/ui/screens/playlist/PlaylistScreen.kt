@@ -293,9 +293,12 @@ private fun PlaylistHeader(
             FilledIconButton(
                 onClick = onToggleSearch,
                 modifier = Modifier.size(40.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                // 次要操作改 tonal：三个按钮此前都是 primary 实心蓝，
+                // 并排时看不出「播放全部」才是主操作。
+                // 色阶分级后层级自明：filled > tonal。
+                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 ),
             ) {
                 Icon(
@@ -313,9 +316,9 @@ private fun PlaylistHeader(
                 FilledIconButton(
                     onClick = onLocateCurrent,
                     modifier = Modifier.size(40.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     ),
                 ) {
                     Icon(
