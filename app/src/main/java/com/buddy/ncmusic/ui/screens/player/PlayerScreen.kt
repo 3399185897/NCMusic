@@ -1,5 +1,9 @@
 package com.buddy.ncmusic.ui.screens.player
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.buddy.ncmusic.data.model.Song
+import androidx.compose.ui.window.Dialog
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Surface
@@ -175,7 +179,13 @@ fun PlayerScreen(
     // 组合作用域里不能调用 suspend 的 flow.first()，拉歌单时顺手记下 uid
     var myUid by remember { mutableStateOf(0L) }
     // 详情面板内的下载音质选择
-    var detailQualityPicker by remember { mutableStateOf(false) }
+    // 下载音质选择：独立居中弹窗。
+    //
+    // 之前是在详情面板里内联展开一张列表 —— 而详情面板本身就是 BottomSheet，
+    // 在 Sheet 里再展开一层内容，视觉上像"面板里长出一块"，
+    // 而且用户没法确定这一块是否还能滚动、是否会顶掉面板。
+    // 独立弹窗的层级关系明确：它是一个需要做决定的模态任务。
+    var downloadDialogOpen by remember { mutableStateOf(false) }
     // 「关于歌曲」信息弹窗
     var showSongInfo by remember { mutableStateOf(false) }
 
@@ -483,6 +493,14 @@ fun PlayerScreen(
             // 也避免为几个动作引入新的导航目的地。
             // ============================================================
             val sheetSong = state.song
+            // 下载音质弹窗：独立窗口，自然叠在详情面板之上
+            if (downloadDialogOpen && sheetSong != null) {
+                DownloadQualityDialog(
+                    song = sheetSong,
+                    onDismiss = { downloadDialogOpen = false },
+                )
+            }
+
             if (songDetailSheet && sheetSong != null) {
                 ModalBottomSheet(
                     onDismissRequest = { songDetailSheet = false },
@@ -641,79 +659,7 @@ fun PlayerScreen(
                             label = "下载歌曲",
                             enabled = !isLocalTrack,
                         ) {
-                            detailQualityPicker = !detailQualityPicker
-                        }
-
-                        if (detailQualityPicker) {
-                            // 与音质面板同一口径：全量列出官方档位、由高到低。
-                            // 是否真能拿到由服务端按账号权限裁决，
-                            // 请求失败走降级链并提示，客户端不做预判。
-                            // 档位选项做成"色块积木"而不是一行行文字。
-                            //
-                            // 原来是裸文本列表：六档音质从高到低排开，
-                            // 既看不出哪档更贵、也没有任何可点性提示。
-                            // 现在每档一个圆角色块 + 档位名 + 码率，
-                            // 高码率档用 secondaryContainer 着色，形成"越高越重"的视觉梯度。
-                            Surface(
-                                shape = AppShapes.of(16.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 4.dp),
-                            ) {
-                                Column(Modifier.padding(6.dp)) {
-                                    AudioQuality.visibleDescending.forEachIndexed { index, q ->
-                                        // 前两档（母带 / 全景声）用容器色标出"高规格"
-                                        val premium = index < 2
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clip(AppShapes.of(12.dp))
-                                                .background(
-                                                    if (premium) {
-                                                        MaterialTheme.colorScheme.secondaryContainer
-                                                    } else {
-                                                        androidx.compose.ui.graphics.Color.Transparent
-                                                    },
-                                                )
-                                                .clickable {
-                                                    DownloadController.download(
-                                                        song = sheetSong,
-                                                        quality = q.level,
-                                                    )
-                                                    detailQualityPicker = false
-                                                }
-                                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Text(
-                                                text = q.label,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = if (premium) {
-                                                    FontWeight.SemiBold
-                                                } else {
-                                                    FontWeight.Normal
-                                                },
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                            q.specText?.let {
-                                                Text(
-                                                    text = it,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontFamily = FontFamily.Monospace,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            Text(
-                                text = "下载音质由当前账号的会员权益决定；应用不会绕过平台版权限制。",
-                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            downloadDialogOpen = true
                         }
 
                         // ---------- 下载进度 ----------
@@ -1645,6 +1591,142 @@ private fun QueueSheet(onDismiss: () -> Unit) {
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * 下载音质选择弹窗。
+ *
+ * 与详情面板分离的原因：详情面板是 BottomSheet，再在 Sheet 里内联展开
+ * 一张六档列表，层级关系不清 —— 用户分不清这一块是面板的一部分还是新的一层。
+ * 居中弹窗的语义更准确：这是一个需要做决定的模态任务。
+ */
+@Composable
+private fun DownloadQualityDialog(
+    song: Song,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = AppShapes.of(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(24.dp)) {
+                // 头部：封面 + 歌名/歌手
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CoverImage(
+                        url = song.coverUrl,
+                        modifier = Modifier.size(48.dp).clip(AppShapes.of(12.dp)),
+                        contentDescription = null,
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = "下载歌曲",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = song.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = song.artistNames,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(18.dp))
+                Text(
+                    text = "选择音质",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(8.dp))
+
+                // 档位列表：高规格档用容器色 + 加粗，形成"越高越重"的梯度。
+                //
+                // 七档在 360×640dp 上会把弹窗撑到接近满屏，
+                // 矮屏/分屏下更会直接顶出可视区，所以限高并允许内部滚动。
+                Column(
+                    modifier = Modifier
+                        .heightIn(max = 320.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    AudioQuality.visibleDescending.forEachIndexed { index, q ->
+                        val premium = index < 2
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(AppShapes.of(14.dp))
+                                .background(
+                                    if (premium) {
+                                        MaterialTheme.colorScheme.secondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceContainer
+                                    },
+                                )
+                                .clickable {
+                                    DownloadController.download(song = song, quality = q.level)
+                                    onDismiss()
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = q.label,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (premium) {
+                                    FontWeight.SemiBold
+                                } else {
+                                    FontWeight.Normal
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                            q.specText?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.Top) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp).padding(top = 2.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "实际可下载的音质由当前账号的会员权益决定；应用不会绕过平台版权限制。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = onDismiss) { Text("取消") }
                 }
             }
         }
