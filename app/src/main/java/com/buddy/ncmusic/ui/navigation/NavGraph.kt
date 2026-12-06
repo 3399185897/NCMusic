@@ -112,6 +112,8 @@ object Routes {
     const val LOGIN = "login"
     const val PLAYLIST = "playlist/{playlistId}"
     const val HISTORY = "history"
+    /** 历史每日推荐（客户端按日期存档，见 DailyRecommendStore） */
+    const val DAILY_HISTORY = "daily_history"
     const val SETTINGS = "settings"
     /** 设置分类子页：settings_group/{groupId} */
     const val SETTINGS_GROUP = "settings_group/{groupId}"
@@ -164,6 +166,7 @@ private fun MainPager(
     onOpenArtist: (Long) -> Unit,
     onOpenIdentify: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenDailyHistory: () -> Unit,
     onOpenLocal: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenStats: () -> Unit,
@@ -197,6 +200,7 @@ private fun MainPager(
                 onPlay = onPlay,
                 onOpenPlaylist = onOpenPlaylist,
                 onOpenArtist = onOpenArtist,
+                onOpenDailyHistory = onOpenDailyHistory,
             )
             1 -> DiscoverScreen(
                 onPlay = onPlay,
@@ -473,6 +477,7 @@ fun NCMusicApp() {
                     },
                     onOpenIdentify = { navController.navigate(Routes.IDENTIFY) },
                     onOpenHistory = { navController.navigate(Routes.HISTORY) },
+                    onOpenDailyHistory = { navController.navigate(Routes.DAILY_HISTORY) },
                     onOpenLocal = { navController.navigate(Routes.LOCAL) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                     onOpenStats = { navController.navigate(Routes.STATS) },
@@ -503,6 +508,12 @@ fun NCMusicApp() {
                         },
                 )
             }
+            composable(Routes.DAILY_HISTORY) {
+                com.buddy.ncmusic.ui.screens.daily.DailyHistoryScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
             composable(Routes.HISTORY) {
                 HistoryScreen(
                     onPlay = { songs, index ->

@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.screens.home
 
+import com.buddy.ncmusic.data.local.DailyRecommendStore
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.coroutineScope
 import androidx.lifecycle.ViewModel
@@ -56,6 +57,9 @@ class HomeViewModel : ViewModel() {
     private val repo get() = NCMusicApp.instance.musicRepository
 
     private val _dailySongs = MutableStateFlow(ContentCache.dailySongs.orEmpty())
+
+    /** 历史每日推荐存档（服务端不提供回溯接口，只能客户端按日期记） */
+    private val dailyStore = DailyRecommendStore(NCMusicApp.instance)
     val dailySongs: StateFlow<List<Song>> = _dailySongs.asStateFlow()
 
     private val _playlists = MutableStateFlow(ContentCache.personalizedPlaylists.orEmpty())
@@ -426,6 +430,13 @@ class HomeViewModel : ViewModel() {
                 if (data.isNotEmpty()) {
                     _dailySongs.value = data
                     ContentCache.storeDaily(data)
+                    // 落一份按日期的历史存档。
+                    //
+                    // 只在**网络返回**时写：缓存命中时拿到的可能是昨天那批
+                    // （ContentCache 的 TTL 跨天），写进去会把昨天的内容记成今天。
+                    // 归档用本地自然日 —— 接口每天 6:00 换批，
+                    // 按自然日切分足够用户回看，不追求精确到小时。
+                    dailyStore.save(data)
                     _sectionState.update { it.copy(daily = SectionStatus.Ready) }
                 } else if (_dailySongs.value.isEmpty()) {
                     _sectionState.update { it.copy(daily = SectionStatus.Empty) }

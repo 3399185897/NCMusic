@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.screens.home
 
+import androidx.compose.material.icons.rounded.History
 import com.buddy.ncmusic.ui.theme.asShape
 import com.buddy.ncmusic.ui.theme.ExpressiveShapes
 import androidx.compose.foundation.layout.Box
@@ -95,6 +96,7 @@ fun HomeScreen(
     onPlay: (List<Song>, Int) -> Unit,
     onOpenPlaylist: (Long) -> Unit,
     onOpenArtist: (Long) -> Unit = {},
+    onOpenDailyHistory: () -> Unit = {},
     vm: HomeViewModel = viewModel(),
 ) {
     val dailySongs by vm.dailySongs.collectAsState()
@@ -171,6 +173,7 @@ fun HomeScreen(
                                 pageWidth = screenWidth - PageMargin * 2 - 20.dp,
                                 onPlay = onPlay,
                                 onOpenArtist = onOpenArtist,
+                                onOpenHistory = onOpenDailyHistory,
                             )
                         }
                     }
@@ -354,6 +357,7 @@ private fun DailyRecommendCard(
     pageWidth: Dp,
     onPlay: (List<Song>, Int) -> Unit,
     onOpenArtist: (Long) -> Unit,
+    onOpenHistory: () -> Unit,
 ) {
     val pages = remember(songs) { songs.chunked(SONGS_PER_PAGE) }
     val pagerState = rememberLazyListState()
@@ -394,6 +398,22 @@ private fun DailyRecommendCard(
                 // tonal 变体在浅色下是 primaryContainer（本主题里是浅粉），
                 // 与整卡的中性底色放一起像"另一个体系的按钮"。
                 // 实色主按钮在同一张卡里只有一个，视觉上是明确的主动作。
+                // 历史入口：每日推荐每天换一批，用户想回看昨天那批时从这里进。
+                //
+                // 做成图标按钮而非文字 —— 这张卡的主动作只有一个（播放），
+                // 历史是低频的次级入口，不该与它抢视觉重量。
+                IconButton(
+                    onClick = onOpenHistory,
+                    modifier = Modifier.size(38.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.History,
+                        contentDescription = "历史每日推荐",
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(4.dp))
                 Button(
                     onClick = { onPlay(songs, 0) },
                     modifier = Modifier.height(38.dp),
