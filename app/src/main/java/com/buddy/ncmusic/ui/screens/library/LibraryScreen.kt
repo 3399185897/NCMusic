@@ -497,7 +497,8 @@ private fun PlaylistRow(playlist: Playlist, onClick: () -> Unit) {
     ) {
         CoverImage(
             url = playlist.coverImgUrl,
-            modifier = Modifier.size(48.dp).clip(AppShapes.of(8.dp)),
+            // 与 SongListItem / 榜单缩略图统一走 medium（12dp）
+            modifier = Modifier.size(48.dp).clip(MaterialTheme.shapes.medium),
             contentDescription = playlist.name,
         )
         Spacer(Modifier.width(12.dp))

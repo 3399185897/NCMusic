@@ -540,7 +540,10 @@ private fun RankCard(
                 }
                 CoverImage(
                     url = song.coverUrl,
-                    modifier = Modifier.size(40.dp).clip(AppShapes.of(8.dp)),
+                    // 缩略图圆角统一走主题 shape（medium = 12dp）。
+                    // 此前这里是硬编码 8dp，而 SongListItem 用的是 medium，
+                    // 同一批缩略图在两个页面里圆角不一致。
+                    modifier = Modifier.size(40.dp).clip(MaterialTheme.shapes.medium),
                     contentDescription = song.name,
                 )
                 Spacer(Modifier.width(10.dp))
