@@ -333,7 +333,7 @@ private fun AboutHero(
                     }
                     Text("检查更新")
                 }
-                OutlinedButton(onClick = onOpenRepo) {
+                FilledTonalButton(onClick = onOpenRepo) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("GitHub")

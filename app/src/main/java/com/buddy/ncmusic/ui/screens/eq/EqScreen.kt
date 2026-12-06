@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.screens.eq
 
+import androidx.compose.material3.FilledTonalButton
 import com.buddy.ncmusic.ui.theme.AppShapes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -260,7 +261,8 @@ fun EqScreen(onBack: () -> Unit) {
 
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                OutlinedButton(onClick = {
+                // 常规次要操作用 tonal；描边只留给空态/错误态的「重新检测」「重试」
+                FilledTonalButton(onClick = {
                     AudioEffects.reset()
                     tick++
                 }) { Text("重置均衡器（10 段可调）") }
