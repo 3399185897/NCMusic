@@ -90,6 +90,14 @@ data class QualityInfo(
 data class Artist(
     val id: Long = 0,
     val name: String = "",
+    // 以下三项只在「搜索歌手」(type=100) 的结果里出现；
+    // 歌曲里的 artists 列表只带 id/name，所以全部给默认值。
+    /** 歌手头像 */
+    val picUrl: String? = null,
+    /** 专辑数 */
+    val albumSize: Int = 0,
+    /** 歌曲数 */
+    val musicSize: Int = 0,
 )
 
 @Serializable

@@ -4,6 +4,7 @@ import com.buddy.ncmusic.BuildConfig
 import com.buddy.ncmusic.core.network.crypto.EapiCrypto
 import kotlinx.coroutines.ensureActive
 import com.buddy.ncmusic.core.network.crypto.WeapiCrypto
+import com.buddy.ncmusic.data.model.Artist
 import com.buddy.ncmusic.data.model.Account
 import com.buddy.ncmusic.data.model.LyricData
 import com.buddy.ncmusic.data.model.LyricResponse
@@ -444,6 +445,36 @@ class DirectApi {
         val root = getPlain("/api/search/get/web?s=${enc(keywords)}&type=1&offset=$offset&limit=$limit")
         val songs = root["result"]?.jsonObject?.get("songs")?.arr()?.mapNotNull { it.toSong() } ?: emptyList()
         return enrich(songs)
+    }
+
+    /**
+     * 搜索歌单（type=1000）。
+     *
+     * 与单曲搜索共用 `/api/search/get/web`，只是 type 不同，
+     * 返回结构是 `result.playlists`（完整歌单对象，可直接复用 toPlaylist）。
+     */
+    suspend fun searchPlaylists(keywords: String, limit: Int, offset: Int): List<Playlist> {
+        val root = getPlain("/api/search/get/web?s=${enc(keywords)}&type=1000&offset=$offset&limit=$limit")
+        return root["result"]?.jsonObject?.get("playlists")?.arr()
+            ?.mapNotNull { it.toPlaylist() }
+            ?.filter { it.id > 0 && it.name.isNotBlank() }
+            ?: emptyList()
+    }
+
+    /**
+     * 搜索歌手（type=100），返回 `result.artists`。
+     *
+     * 实测该结构含 id / name / picUrl / albumSize / musicSize，
+     * 与 Artist 模型字段同名，直接走序列化即可。
+     */
+    suspend fun searchArtists(keywords: String, limit: Int, offset: Int): List<Artist> {
+        val root = getPlain("/api/search/get/web?s=${enc(keywords)}&type=100&offset=$offset&limit=$limit")
+        return root["result"]?.jsonObject?.get("artists")?.arr()
+            ?.mapNotNull {
+                runCatching { json.decodeFromJsonElement(Artist.serializer(), it) }.getOrNull()
+            }
+            ?.filter { it.id > 0 && it.name.isNotBlank() }
+            ?: emptyList()
     }
 
     private suspend fun enrich(songs: List<Song>): List<Song> {

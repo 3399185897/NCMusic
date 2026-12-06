@@ -1,5 +1,7 @@
 package com.buddy.ncmusic.ui.screens.search
 
+import com.buddy.ncmusic.data.model.Artist
+import com.buddy.ncmusic.data.model.Playlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.buddy.ncmusic.NCMusicApp
@@ -30,6 +32,21 @@ class SearchViewModel : ViewModel() {
 
     private val _results = MutableStateFlow<List<Song>>(emptyList())
     val results: StateFlow<List<Song>> = _results.asStateFlow()
+
+    /**
+     * 搜索类型。
+     *
+     * 之前只有单曲一种结果，搜"陈奕迅"这类歌手名时只能靠歌名里带人名的条目，
+     * 找不到歌手页入口。加了歌单与歌手两类后，搜索页才真正像"搜索"。
+     */
+    private val _searchType = MutableStateFlow(SearchType.SONG)
+    val searchType: StateFlow<SearchType> = _searchType.asStateFlow()
+
+    private val _playlistResults = MutableStateFlow<List<Playlist>>(emptyList())
+    val playlistResults: StateFlow<List<Playlist>> = _playlistResults.asStateFlow()
+
+    private val _artistResults = MutableStateFlow<List<Artist>>(emptyList())
+    val artistResults: StateFlow<List<Artist>> = _artistResults.asStateFlow()
 
     private val _searching = MutableStateFlow(false)
     val searching: StateFlow<Boolean> = _searching.asStateFlow()
@@ -90,6 +107,8 @@ class SearchViewModel : ViewModel() {
         val generation = ++searchGeneration
         searchJob?.cancel()
         _results.value = emptyList()
+        _playlistResults.value = emptyList()
+        _artistResults.value = emptyList()
         _searched.value = false
         _error.value = null
         _errorKind.value = null
@@ -98,6 +117,19 @@ class SearchViewModel : ViewModel() {
             prefs.addSearchHistory(kw)
             doSearch(kw, generation)
         }
+    }
+
+    /**
+     * 切换搜索类型并立即重搜。
+     *
+     * 必须重搜而不是只换显示：三类结果各自独立请求（type 参数不同），
+     * 不重搜会出现"切到歌手却还显示上一批单曲"的错位。
+     */
+    fun setSearchType(type: SearchType) {
+        if (_searchType.value == type) return
+        _searchType.value = type
+        val kw = _query.value
+        if (kw.isNotBlank()) searchNow(kw)
     }
 
     fun removeHistory(keyword: String) {
@@ -114,16 +146,44 @@ class SearchViewModel : ViewModel() {
         _error.value = null
         _errorKind.value = null
         try {
-            when (val r = repo.search(keyword)) {
-                is ApiResult.Success -> if (generation == searchGeneration) {
-                    _results.value = r.data
-                    _searched.value = true
+            when (val type = _searchType.value) {
+                SearchType.SONG -> when (val r = repo.search(keyword)) {
+                    is ApiResult.Success -> if (generation == searchGeneration) {
+                        _results.value = r.data
+                        _searched.value = true
+                    }
+
+                    is ApiResult.Error -> if (generation == searchGeneration) {
+                        _results.value = emptyList()
+                        _error.value = r.message
+                        _errorKind.value = r.kind
+                    }
                 }
 
-                is ApiResult.Error -> if (generation == searchGeneration) {
-                    _results.value = emptyList()
-                    _error.value = r.message
-                    _errorKind.value = r.kind
+                SearchType.PLAYLIST -> when (val r = repo.searchPlaylists(keyword)) {
+                    is ApiResult.Success -> if (generation == searchGeneration) {
+                        _playlistResults.value = r.data
+                        _searched.value = true
+                    }
+
+                    is ApiResult.Error -> if (generation == searchGeneration) {
+                        _playlistResults.value = emptyList()
+                        _error.value = r.message
+                        _errorKind.value = r.kind
+                    }
+                }
+
+                SearchType.ARTIST -> when (val r = repo.searchArtists(keyword)) {
+                    is ApiResult.Success -> if (generation == searchGeneration) {
+                        _artistResults.value = r.data
+                        _searched.value = true
+                    }
+
+                    is ApiResult.Error -> if (generation == searchGeneration) {
+                        _artistResults.value = emptyList()
+                        _error.value = r.message
+                        _errorKind.value = r.kind
+                    }
                 }
             }
         } finally {
@@ -153,4 +213,11 @@ class SearchViewModel : ViewModel() {
     private companion object {
         const val SEARCH_DEBOUNCE_MS = 350L
     }
+}
+
+/** 搜索类型：对应网易云 `/api/search/get/web` 的 type 参数 */
+enum class SearchType(val label: String) {
+    SONG("单曲"),
+    PLAYLIST("歌单"),
+    ARTIST("歌手"),
 }

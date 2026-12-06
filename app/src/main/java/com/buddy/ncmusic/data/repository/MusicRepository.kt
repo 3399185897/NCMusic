@@ -10,6 +10,7 @@ import com.buddy.ncmusic.NCMusicApp
 import com.buddy.ncmusic.core.network.direct.DirectApi
 import com.buddy.ncmusic.data.local.UserPreferences
 import com.buddy.ncmusic.data.local.UserState
+import com.buddy.ncmusic.data.model.Artist
 import com.buddy.ncmusic.data.model.LoginStatusResponse
 import com.buddy.ncmusic.data.model.LyricResponse
 import com.buddy.ncmusic.data.model.Playlist
@@ -318,6 +319,14 @@ class MusicRepository(private val prefs: UserPreferences) {
 
     suspend fun search(keyword: String): ApiResult<List<Song>> = safeApiCall {
         api.search(keyword, limit = 30, offset = 0)
+    }
+
+    suspend fun searchPlaylists(keyword: String): ApiResult<List<Playlist>> = safeApiCall {
+        api.searchPlaylists(keyword, limit = 30, offset = 0)
+    }
+
+    suspend fun searchArtists(keyword: String): ApiResult<List<Artist>> = safeApiCall {
+        api.searchArtists(keyword, limit = 30, offset = 0)
     }
 
     suspend fun searchHot(): ApiResult<List<String>> = safeApiCall {

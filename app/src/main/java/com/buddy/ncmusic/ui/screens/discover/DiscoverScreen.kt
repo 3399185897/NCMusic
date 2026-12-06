@@ -1,5 +1,11 @@
 package com.buddy.ncmusic.ui.screens.discover
 
+import androidx.compose.material.icons.rounded.Check
+import com.buddy.ncmusic.data.model.Artist
+import com.buddy.ncmusic.data.model.Playlist
+import com.buddy.ncmusic.ui.screens.search.SearchType
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FilterChip
 import com.buddy.ncmusic.ui.theme.asShape
 import com.buddy.ncmusic.ui.theme.ExpressiveShapes
 import androidx.compose.ui.graphics.Color
@@ -144,6 +150,9 @@ fun DiscoverScreen(
     val hotWords by searchVm.hotWords.collectAsState()
     val history by searchVm.history.collectAsState()
     val results by searchVm.results.collectAsState()
+    val searchType by searchVm.searchType.collectAsState()
+    val playlistResults by searchVm.playlistResults.collectAsState()
+    val artistResults by searchVm.artistResults.collectAsState()
     val searching by searchVm.searching.collectAsState()
     // 错误与"是否搜过"：用于把**网络失败**与**正常空结果**区分开。
     // 此前两者共用同一句"没有找到相关歌曲" —— 网络断了也这么提示，
@@ -255,6 +264,14 @@ fun DiscoverScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
 
+        // 当前类型下是否无结果 —— 三类结果各自独立请求，
+        // 判空必须跟着 searchType 走，否则切到歌手仍显示"没有找到歌曲"。
+        val currentResultsEmpty = when (searchType) {
+            SearchType.SONG -> results.isEmpty()
+            SearchType.PLAYLIST -> playlistResults.isEmpty()
+            SearchType.ARTIST -> artistResults.isEmpty()
+        }
+
         if (query.isNotBlank()) {
             // ---------- 搜索结果 ----------
             //
@@ -275,6 +292,33 @@ fun DiscoverScreen(
                         )
                     }
                 }
+                // 搜索类型筛选：单曲 / 歌单 / 歌手。
+                //
+                // 此前只有单曲一种结果，搜"陈奕迅"这类歌手名时只能靠歌名里
+                // 带人名的条目，找不到歌手页入口。
+                //
+                // 放在进度条**下方**、列表**上方**，且只在已输入关键词时出现：
+                // 它是"结果的组织方式"，不是搜索框的一部分。
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SearchType.entries.forEach { type ->
+                        val selected = type == searchType
+                        FilterChip(
+                            selected = selected,
+                            onClick = { searchVm.setSearchType(type) },
+                            label = { Text(type.label) },
+                            leadingIcon = if (selected) {
+                                { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }
                 // 三级分支，括号结构与原 if/else 一致：
                 //   失败（可重试） > 确实搜过但无结果 > 结果列表
                 if (searchError != null && !searching) {
@@ -284,9 +328,9 @@ fun DiscoverScreen(
                         canRetry = searchErrorKind != ApiResult.ErrorKind.PARSE,
                         onRetry = { searchVm.searchNow(query) },
                     )
-                } else if (searched && results.isEmpty() && !searching) {
+                } else if (searched && !searching && currentResultsEmpty) {
                     EmptyState(
-                        title = "没有找到「$query」相关的歌曲",
+                        title = "没有找到「$query」相关的${searchType.label}",
                         hint = "换个关键词试试，或检查一下拼写",
                         modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
                     )
@@ -296,13 +340,38 @@ fun DiscoverScreen(
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(bottom = rememberBottomSafeSpace()),
                         ) {
-                        itemsIndexed(results, key = { _, song -> song.id }) { index, song ->
-                            SongListItem(
-                                song = song,
-                                onClick = { onPlay(results, index) },
-                                onArtistClick = onOpenArtist,
-                                showDivider = index > 0,
-                            )
+                        when (searchType) {
+                            SearchType.SONG -> itemsIndexed(
+                                results,
+                                key = { _, song -> song.id },
+                            ) { index, song ->
+                                SongListItem(
+                                    song = song,
+                                    onClick = { onPlay(results, index) },
+                                    onArtistClick = onOpenArtist,
+                                    showDivider = index > 0,
+                                )
+                            }
+
+                            SearchType.PLAYLIST -> items(
+                                playlistResults,
+                                key = { it.id },
+                            ) { playlist ->
+                                SearchPlaylistRow(
+                                    playlist = playlist,
+                                    onClick = { onOpenPlaylist(playlist.id) },
+                                )
+                            }
+
+                            SearchType.ARTIST -> items(
+                                artistResults,
+                                key = { it.id },
+                            ) { artist ->
+                                SearchArtistRow(
+                                    artist = artist,
+                                    onClick = { onOpenArtist(artist.id) },
+                                )
+                            }
                         }
                     }
                 }
@@ -589,4 +658,96 @@ private fun SearchField(
             disabledIndicatorColor = Color.Transparent,
         ),
     )
+}
+
+/**
+ * 搜索结果里的歌单行。
+ *
+ * 与 LibraryScreen.PlaylistRow 的差别只在副标题：
+ * 搜索场景下"谁建的"比"多少首"更能帮助判断这个歌单对不对口，
+ * 所以两个都给出（创建者在前）。
+ */
+@Composable
+private fun SearchPlaylistRow(
+    playlist: Playlist,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CoverImage(
+            url = playlist.coverImgUrl,
+            modifier = Modifier.size(48.dp).clip(MaterialTheme.shapes.medium),
+            contentDescription = playlist.name,
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = playlist.name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = buildString {
+                    val creator = playlist.creator?.nickname.orEmpty()
+                    if (creator.isNotBlank()) {
+                        append(creator)
+                        append(" · ")
+                    }
+                    append("${playlist.trackCount} 首")
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * 搜索结果里的歌手行。
+ *
+ * 头像用 CircleShape —— 圆形头像是歌手/用户这类"人"的通用约定，
+ * 与歌单、歌曲的圆角矩形封面区分开。
+ */
+@Composable
+private fun SearchArtistRow(
+    artist: Artist,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CoverImage(
+            url = artist.picUrl,
+            modifier = Modifier.size(48.dp).clip(CircleShape),
+            contentDescription = artist.name,
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = artist.name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = "${artist.albumSize} 张专辑 · ${artist.musicSize} 首歌",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
