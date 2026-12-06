@@ -1,5 +1,7 @@
 package com.buddy.ncmusic.ui.screens.player
 
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Surface
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material.icons.rounded.Tag
@@ -646,30 +648,69 @@ fun PlayerScreen(
                             // 与音质面板同一口径：全量列出官方档位、由高到低。
                             // 是否真能拿到由服务端按账号权限裁决，
                             // 请求失败走降级链并提示，客户端不做预判。
-                            AudioQuality.visibleDescending.forEach { q ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 48.dp)
-                                        .clickable {
-                                            DownloadController.download(
-                                                song = sheetSong,
-                                                quality = q.level,
+                            // 档位选项做成"色块积木"而不是一行行文字。
+                            //
+                            // 原来是裸文本列表：六档音质从高到低排开，
+                            // 既看不出哪档更贵、也没有任何可点性提示。
+                            // 现在每档一个圆角色块 + 档位名 + 码率，
+                            // 高码率档用 secondaryContainer 着色，形成"越高越重"的视觉梯度。
+                            Surface(
+                                shape = AppShapes.of(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                            ) {
+                                Column(Modifier.padding(6.dp)) {
+                                    AudioQuality.visibleDescending.forEachIndexed { index, q ->
+                                        // 前两档（母带 / 全景声）用容器色标出"高规格"
+                                        val premium = index < 2
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(AppShapes.of(12.dp))
+                                                .background(
+                                                    if (premium) {
+                                                        MaterialTheme.colorScheme.secondaryContainer
+                                                    } else {
+                                                        androidx.compose.ui.graphics.Color.Transparent
+                                                    },
+                                                )
+                                                .clickable {
+                                                    DownloadController.download(
+                                                        song = sheetSong,
+                                                        quality = q.level,
+                                                    )
+                                                    detailQualityPicker = false
+                                                }
+                                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                text = q.label,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = if (premium) {
+                                                    FontWeight.SemiBold
+                                                } else {
+                                                    FontWeight.Normal
+                                                },
+                                                modifier = Modifier.weight(1f),
                                             )
-                                            detailQualityPicker = false
+                                            q.specText?.let {
+                                                Text(
+                                                    text = it,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontFamily = FontFamily.Monospace,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
                                         }
-                                        .padding(horizontal = 40.dp, vertical = 10.dp),
-                                ) {
-                                    Text(
-                                        text = q.label,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
+                                    }
                                 }
                             }
                             Text(
                                 text = "下载音质由当前账号的会员权益决定；应用不会绕过平台版权限制。",
-                                modifier = Modifier.padding(horizontal = 40.dp, vertical = 8.dp),
+                                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -678,42 +719,105 @@ fun PlayerScreen(
                         // ---------- 下载进度 ----------
                         val dl by DownloadController.state.collectAsState()
                         if (dl.songId == sheetSong.id) {
-                            Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-                                if (dl.running) {
-                                    Text(
-                                        text = "下载中…",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    Spacer(Modifier.height(6.dp))
-                                    if (dl.ratio >= 0f) {
-                                        LinearProgressIndicator(
-                                            progress = { dl.ratio },
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
-                                        Spacer(Modifier.height(4.dp))
-                                        Text(
-                                            text = "${(dl.ratio * 100).toInt()}%",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    } else {
-                                        // 服务端未给长度：用不确定进度，不画假百分比
-                                        LinearProgressIndicator(Modifier.fillMaxWidth())
-                                    }
-                                } else if (dl.finished) {
-                                    Text(
-                                        text = dl.message.orEmpty(),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (dl.success) {
-                                            MaterialTheme.colorScheme.primary
+                            // 进度卡：状态图标 + 文案 + 百分比同行，下接加粗圆角进度条。
+                            //
+                            // 原来是一行灰字 + 默认 4dp 细进度条直接贴在面板背景上，
+                            // 既没有边界、也没有状态图形，看起来像"面板上多了几行字"。
+                            Surface(
+                                shape = AppShapes.of(16.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                            ) {
+                                Column(Modifier.padding(14.dp)) {
+                                    if (dl.running) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            ExpressiveLoadingIndicator(
+                                                modifier = Modifier.size(18.dp),
+                                                color = MaterialTheme.colorScheme.primary,
+                                            )
+                                            Spacer(Modifier.width(10.dp))
+                                            Text(
+                                                text = "正在下载",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            // 百分比只在服务端给了长度时显示：
+                                            // 没有 length 还画个数字就是假进度
+                                            if (dl.ratio >= 0f) {
+                                                Text(
+                                                    text = "${(dl.ratio * 100).toInt()}%",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontFamily = FontFamily.Monospace,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                        }
+                                        Spacer(Modifier.height(10.dp))
+                                        if (dl.ratio >= 0f) {
+                                            LinearProgressIndicator(
+                                                progress = { dl.ratio },
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(6.dp)
+                                                    .clip(CircleShape),
+                                                color = MaterialTheme.colorScheme.primary,
+                                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                                gapSize = 0.dp,
+                                                drawStopIndicator = {},
+                                            )
                                         } else {
-                                            MaterialTheme.colorScheme.error
-                                        },
-                                    )
-                                    Spacer(Modifier.height(6.dp))
-                                    TextButton(onClick = { DownloadController.clear() }) {
-                                        Text("知道了")
+                                            // 服务端未给长度：用不确定进度，不画假百分比
+                                            LinearProgressIndicator(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(6.dp)
+                                                    .clip(CircleShape),
+                                                color = MaterialTheme.colorScheme.primary,
+                                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                            )
+                                        }
+                                    } else if (dl.finished) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(24.dp)
+                                                    .clip(CircleShape)
+                                                    .background(
+                                                        if (dl.success) {
+                                                            MaterialTheme.colorScheme.primaryContainer
+                                                        } else {
+                                                            MaterialTheme.colorScheme.errorContainer
+                                                        },
+                                                    ),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (dl.success) {
+                                                        Icons.Rounded.Check
+                                                    } else {
+                                                        Icons.Rounded.Close
+                                                    },
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(14.dp),
+                                                    tint = if (dl.success) {
+                                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onErrorContainer
+                                                    },
+                                                )
+                                            }
+                                            Spacer(Modifier.width(10.dp))
+                                            Text(
+                                                text = dl.message.orEmpty(),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            TextButton(onClick = { DownloadController.clear() }) {
+                                                Text("知道了")
+                                            }
+                                        }
                                     }
                                 }
                             }
