@@ -1031,7 +1031,9 @@ fun SettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.Memory, tone = IconTone.Secondary)
+                        // 同组其余各项（音量均衡 / 均衡器 / USB 独占）都是 Primary，
+                        // 这里用 Secondary 会让图标明显淡一档，看着像被禁用。
+                        IconTile(icon = Icons.Rounded.Memory, tone = IconTone.Primary)
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("解码模式", style = MaterialTheme.typography.bodyLarge)
@@ -1130,7 +1132,8 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconTile(icon = Icons.Rounded.Timer, tone = IconTone.Secondary)
+                        // 与同组其余各项一致（Primary）
+                        IconTile(icon = Icons.Rounded.Timer, tone = IconTone.Primary)
                         Spacer(Modifier.width(14.dp))
                         Text(
                             text = if (state.timerMinutes <= 0) "当前未开启"
@@ -1797,14 +1800,24 @@ private fun SwitchRow(
                     },
                     label = "switch_thumb",
                 ) { on ->
-                    Icon(
-                        // ⚠️ 原先用 Add(＋) 旋转 45° 想得到 ✓ —— 但加号转 45° 是「×」，
-                        // 于是开启/关闭两个状态都显示成叉，无法区分。
-                        // material-icons-extended 已依赖，直接用 Check。
-                        imageVector = if (on) Icons.Rounded.Check else Icons.Rounded.Close,
-                        contentDescription = null,
-                        modifier = Modifier.size(SwitchDefaults.IconSize),
-                    )
+                    // 只在开启时画对勾；关闭时滑块上**不放图标**。
+                    //
+                    // MD3 的 Switch 规范里，未选中态就是一颗纯色圆点。
+                    // 此前关闭态画的是叉号 —— 叉在通用符号里表示"出错/失败"，
+                    // 与"已关闭"是两回事，实测三个关闭的开关并排时像三个报错。
+                    //
+                    // 早期还用过 Add(＋) 旋转 45° 当对勾：
+                    // 加号转 45° 实际是「×」，两个状态都显示成叉。
+                    if (on) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(SwitchDefaults.IconSize),
+                        )
+                    } else {
+                        // 占位保持滑块尺寸不跳变
+                        Spacer(Modifier.size(SwitchDefaults.IconSize))
+                    }
                 }
             },
             colors = SwitchDefaults.colors(
