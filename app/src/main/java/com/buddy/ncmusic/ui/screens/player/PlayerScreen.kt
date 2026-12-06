@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.screens.player
 
+import androidx.compose.material3.HorizontalDivider
 import com.buddy.ncmusic.ui.util.Md3Spring
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.EnterTransition
@@ -480,22 +481,47 @@ fun PlayerScreen(
                     sheetState = rememberModalBottomSheetState(),
                 ) {
                     Column(Modifier.fillMaxWidth().padding(bottom = 28.dp)) {
-                        Text(
-                            text = sheetSong.name,
-                            modifier = Modifier.padding(horizontal = 24.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                        // 头部带封面缩略图。
+                        //
+                        // 原来只有两行文字，面板打开的第一眼没有任何图形锚点，
+                        // 与下面的操作列表连成一片"文字墙"。
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            CoverImage(
+                                url = sheetSong.coverUrl,
+                                modifier = Modifier.size(56.dp).clip(AppShapes.of(14.dp)),
+                                contentDescription = null,
+                            )
+                            Spacer(Modifier.width(14.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = sheetSong.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = sheetSong.artistNames,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        HorizontalDivider(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            thickness = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                         )
-                        Text(
-                            text = sheetSong.artistNames,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(6.dp))
 
                         // ---------- 收藏到歌单 ----------
                         DetailAction(
@@ -1262,15 +1288,32 @@ private fun DetailAction(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 14.dp),
+            .padding(horizontal = 20.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant
-            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
-        )
+        // 图标放进圆形容器。
+        //
+        // 之前是裸图标 + 文字：四个操作项在面板上没有任何视觉重量，
+        // 看上去像同一份纯文字列表（用户反馈"控件太单调"）。
+        // 容器同时承担了状态表达：不可用时换成中性色，不需要再靠透明度猜。
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(
+                    if (enabled) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainerHighest,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = if (enabled) MaterialTheme.colorScheme.onSecondaryContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
+            )
+        }
         Spacer(Modifier.width(16.dp))
         Text(
             text = label,
