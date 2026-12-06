@@ -1,5 +1,8 @@
 package com.buddy.ncmusic.ui.screens.settings
 
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Recommend
 import androidx.compose.material.icons.rounded.Radar
@@ -1397,7 +1400,9 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        OutlinedButton(onClick = vm::clearCache) { Text("清除缓存") }
+                        // tonal 而非描边：全应用其它次要按钮都是 tonal，
+                        // 描边在 tonal 卡片上只剩一圈线，视觉重量明显偏低
+                        FilledTonalButton(onClick = vm::clearCache) { Text("清除缓存") }
                     }
                     Row(
                         modifier = Modifier
@@ -1498,7 +1503,7 @@ fun SettingsScreen(
                         }
                     }
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                        OutlinedButton(onClick = vm::logout) { Text("退出登录") }
+                        FilledTonalButton(onClick = vm::logout) { Text("退出登录") }
                     }
                 } else {
                     Text(
@@ -1520,13 +1525,14 @@ fun SettingsScreen(
                 selected = selectedGroup,
             ) {
                 // 概要信息 + 入口，点击进入详细关于页（项目仓库 / 许可等）
-                AboutRow("应用名称", "NCMusic")
+                AboutRow("应用名称", "NCMusic", icon = Icons.Rounded.Apps)
                 // 版本号直接读 BuildConfig：原先靠包管理器查询的 appVersion
                 // 变量在重构中被删掉，这里回归最稳的来源（编译期常量，无 IO）
                 AboutRow(
                     "版本",
                     "${com.buddy.ncmusic.BuildConfig.VERSION_NAME} " +
                         "(${com.buddy.ncmusic.BuildConfig.VERSION_CODE})",
+                    icon = Icons.Rounded.Info,
                 )
                 Row(
                     modifier = Modifier
@@ -1918,13 +1924,24 @@ private const val TRACK_DOT_COUNT = 4
 
 /** 关于页信息行 */
 @Composable
-private fun AboutRow(label: String, value: String) {
+private fun AboutRow(
+    label: String,
+    value: String,
+    icon: ImageVector? = null,
+    tone: IconTone = IconTone.Neutral,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // 关于组此前完全没有图标底托，与其它分组的条目排在一起时
+        // 像"漏了一块"。补上后整页的条目结构才一致。
+        if (icon != null) {
+            IconTile(icon = icon, tone = tone)
+            Spacer(Modifier.width(14.dp))
+        }
         Text(
             text = label,
             modifier = Modifier.weight(1f),
