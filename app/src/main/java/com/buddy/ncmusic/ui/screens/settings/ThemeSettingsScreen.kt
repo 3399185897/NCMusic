@@ -1,5 +1,16 @@
 package com.buddy.ncmusic.ui.screens.settings
 
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.rounded.InvertColors
@@ -540,266 +551,292 @@ private fun ThemePreviewCard(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    // 预览按**真实 360dp 宽度**排版，再整体缩小到 0.55 倍。
+    //
+    // 早先的预览是在 200dp 的框里手工画一套示意色块（封面块、文字线、圆点），
+    // 字号与间距都得跟着猜，缩放比例也不等于真实界面 ——
+    // 结果预览和实际主页只是"神似"，主题色一变就对不上。
+    //
+    // 现在注入一个缩小后的 Density，内部可以**照真实尺寸写**：
+    // titleLarge 就是 titleLarge，20dp 内边距就是 20dp，
+    // 渲染时由 Density 统一换算，比例与真实主页严格一致。
+    val scale = 0.55f
     Box(modifier, contentAlignment = Alignment.Center) {
         Card(
-            modifier = Modifier.width(200.dp).height(392.dp),
-            shape = RoundedCornerShape(30.dp),
+            modifier = Modifier.width(360.dp * scale).height(700.dp * scale),
+            shape = RoundedCornerShape(30.dp * scale),
             colors = CardDefaults.cardColors(containerColor = cs.surfaceContainerHigh),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .padding(7.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(cs.surface),
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density * scale, density.fontScale),
             ) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 9.dp, vertical = 10.dp)) {
-                    // ---- 页头：大标题 + 日期（对应新版首页）----
-                    Text(
-                        text = "推荐",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = cs.onSurface,
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    Box(
-                        Modifier
-                            .padding(top = 6.dp)
-                            .fillMaxWidth(0.26f)
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(cs.onSurfaceVariant.copy(alpha = 0.38f)),
-                    )
-
-                    Spacer(Modifier.height(9.dp))
-
-                    // ---- 每日推荐：整块一张卡 ----
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(7.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(cs.surface),
+                ) {
                     Column(
                         Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(cs.surfaceContainer)
-                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp)
+                            .padding(top = 14.dp),
                     ) {
+                        // ---------- 页头：大标题 + 日期徽章 ----------
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    text = "每日推荐",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = cs.onSurface,
-                                )
-                                Box(
-                                    Modifier
-                                        .padding(top = 3.dp)
-                                        .fillMaxWidth(0.62f)
-                                        .height(3.dp)
-                                        .clip(RoundedCornerShape(2.dp))
-                                        .background(cs.onSurfaceVariant.copy(alpha = 0.42f)),
-                                )
-                            }
-                            // 播放按钮：实色主色（与真实首页一致）
-                            Row(
-                                Modifier
-                                    .height(18.dp)
-                                    .clip(CircleShape)
-                                    .background(cs.primary)
-                                    .padding(horizontal = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically,
+                            Text(
+                                text = "推荐",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = cs.onSurface,
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = cs.surfaceContainerHigh,
                             ) {
-                                Box(
-                                    Modifier
-                                        .size(6.dp)
-                                        .clip(CircleShape)
-                                        .background(cs.onPrimary),
-                                )
-                                Spacer(Modifier.width(3.dp))
-                                Box(
-                                    Modifier
-                                        .size(width = 12.dp, height = 3.dp)
-                                        .clip(RoundedCornerShape(2.dp))
-                                        .background(cs.onPrimary),
-                                )
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Text(
+                                        text = "5",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = cs.primary,
+                                    )
+                                    Text(
+                                        text = "周六",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = cs.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
 
-                        Spacer(Modifier.height(7.dp))
+                        Spacer(Modifier.height(16.dp))
 
-                        // 三行歌曲：封面块 + 两条文字线 + 右侧三点
-                        repeat(3) { i ->
+                        // ---------- 每日推荐：整块一张卡 ----------
+                        Surface(
+                            shape = RoundedCornerShape(22.dp),
+                            color = cs.surfaceContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
                             Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                modifier = Modifier.padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Box(
                                     Modifier
-                                        .size(18.dp)
-                                        .clip(RoundedCornerShape(6.dp))
+                                        .size(56.dp)
+                                        .clip(RoundedCornerShape(14.dp))
                                         .background(
-                                            when (i) {
-                                                0 -> cs.primaryContainer
-                                                1 -> cs.secondaryContainer
-                                                else -> cs.tertiaryContainer
-                                            },
+                                            Brush.linearGradient(
+                                                listOf(cs.primaryContainer, cs.tertiaryContainer),
+                                            ),
                                         ),
                                 )
-                                Spacer(Modifier.width(6.dp))
+                                Spacer(Modifier.width(14.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Box(
-                                        Modifier
-                                            .fillMaxWidth(if (i == 1) 0.82f else 0.66f)
-                                            .height(4.dp)
-                                            .clip(RoundedCornerShape(2.dp))
-                                            .background(cs.onSurface.copy(alpha = 0.75f)),
+                                    Text(
+                                        text = "每日推荐",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = cs.onSurface,
                                     )
-                                    Spacer(Modifier.height(3.dp))
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = "根据你的听歌口味生成",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = cs.onSurfaceVariant,
+                                        maxLines = 1,
+                                    )
+                                }
+                                // 播放键：实心 primary 圆角方，与真实首页一致
+                                Box(
+                                    Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(cs.primary),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.PlayArrow,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(22.dp),
+                                        tint = cs.onPrimary,
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(Modifier.height(18.dp))
+
+                        // ---------- 雷达歌单：主卡 + 两侧邻卡 ----------
+                        Text(
+                            text = "雷达歌单",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.onSurface,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Box(
+                                Modifier
+                                    .width(26.dp)
+                                    .height(150.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(cs.surfaceContainerHighest),
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(22.dp),
+                                color = cs.surfaceContainer,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
                                     Box(
                                         Modifier
-                                            .fillMaxWidth(0.38f)
-                                            .height(3.dp)
-                                            .clip(RoundedCornerShape(2.dp))
+                                            .size(96.dp)
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(
+                                                Brush.linearGradient(
+                                                    listOf(cs.secondaryContainer, cs.primaryContainer),
+                                                ),
+                                            ),
+                                    )
+                                    Spacer(Modifier.height(10.dp))
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth(0.7f)
+                                            .height(10.dp)
+                                            .clip(RoundedCornerShape(5.dp))
+                                            .background(cs.onSurface.copy(alpha = 0.7f)),
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth(0.42f)
+                                            .height(8.dp)
+                                            .clip(RoundedCornerShape(4.dp))
                                             .background(cs.onSurfaceVariant.copy(alpha = 0.45f)),
                                     )
                                 }
-                                Box(
-                                    Modifier
-                                        .size(2.5.dp)
-                                        .clip(CircleShape)
-                                        .background(cs.onSurfaceVariant.copy(alpha = 0.5f)),
-                                )
                             }
+                            Box(
+                                Modifier
+                                    .width(26.dp)
+                                    .height(150.dp)
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(cs.surfaceContainerHighest),
+                            )
                         }
 
-                        Spacer(Modifier.height(5.dp))
-                        // 分页点：当前页长胶囊
+                        Spacer(Modifier.height(18.dp))
+
+                        // ---------- 推荐歌单：三列网格 ----------
+                        //
+                        // 真实主页在雷达下面是歌单网格；不加的话预览下半部
+                        // 是一整块空白，看起来像页面没加载完。
+                        Text(
+                            text = "推荐歌单",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.onSurface,
+                        )
+                        Spacer(Modifier.height(10.dp))
                         Row(
                             Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Box(
-                                Modifier
-                                    .size(width = 10.dp, height = 3.dp)
-                                    .clip(CircleShape)
-                                    .background(cs.primary),
-                            )
-                            repeat(4) {
-                                Spacer(Modifier.width(3.dp))
-                                Box(
-                                    Modifier
-                                        .size(3.dp)
-                                        .clip(CircleShape)
-                                        .background(cs.outlineVariant),
-                                )
+                            listOf(
+                                cs.primaryContainer,
+                                cs.secondaryContainer,
+                                cs.tertiaryContainer,
+                            ).forEach { cover ->
+                                Column(Modifier.weight(1f)) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .aspectRatio(1f)
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(cover),
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth(0.8f)
+                                            .height(8.dp)
+                                            .clip(RoundedCornerShape(4.dp))
+                                            .background(cs.onSurface.copy(alpha = 0.6f)),
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    Spacer(Modifier.height(10.dp))
-
-                    // ---- 雷达歌单：小节标题 + 居中大卡 ----
-                    Text(
-                        text = "雷达歌单",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = cs.onSurface,
-                    )
-                    Spacer(Modifier.height(5.dp))
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    ) {
-                        // 两侧邻卡的窄条
-                        Box(
-                            Modifier
-                                .width(12.dp)
-                                .height(76.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(cs.surfaceContainerHighest),
-                        )
-                        Column(
-                            Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(cs.surfaceContainer)
-                                .padding(5.dp),
-                        ) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(46.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(cs.primaryContainer, cs.tertiaryContainer),
-                                        ),
-                                    ),
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Box(
-                                Modifier
-                                    .fillMaxWidth(0.72f)
-                                    .height(4.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(cs.onSurface.copy(alpha = 0.7f)),
-                            )
-                            Spacer(Modifier.height(3.dp))
-                            Box(
-                                Modifier
-                                    .fillMaxWidth(0.45f)
-                                    .height(3.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(cs.onSurfaceVariant.copy(alpha = 0.4f)),
-                            )
-                        }
-                        Box(
-                            Modifier
-                                .width(12.dp)
-                                .height(76.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(cs.surfaceContainerHighest),
-                        )
-                    }
-
-                    Spacer(Modifier.weight(1f))
-
-                    // ---- 悬浮底栏药丸（选中项放大 + 文字）----
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(28.dp)
-                            .clip(CircleShape)
-                            .background(cs.surfaceContainerHighest)
-                            .padding(horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(
-                            Modifier
-                                .height(21.dp)
-                                .clip(CircleShape)
-                                .background(cs.primary)
-                                .padding(horizontal = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(Modifier.size(7.dp).clip(CircleShape).background(cs.onPrimary))
-                            Spacer(Modifier.width(3.dp))
-                            Box(
-                                Modifier
-                                    .size(width = 12.dp, height = 3.dp)
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(cs.onPrimary),
-                            )
-                        }
                         Spacer(Modifier.weight(1f))
-                        repeat(2) {
-                            Box(
-                                Modifier
-                                    .padding(horizontal = 8.dp)
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(cs.onSurfaceVariant.copy(alpha = 0.55f)),
-                            )
+
+                        // ---------- 底栏：药丸悬浮 ----------
+                        Surface(
+                            shape = CircleShape,
+                            color = cs.surfaceContainerHigh,
+                            shadowElevation = 4.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(60.dp)
+                                    .padding(horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                // 选中项：primary 胶囊 + 文字
+                                Row(
+                                    modifier = Modifier
+                                        .height(44.dp)
+                                        .clip(CircleShape)
+                                        .background(cs.primary)
+                                        .padding(horizontal = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Home,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(22.dp),
+                                        tint = cs.onPrimary,
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = "推荐",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = cs.onPrimary,
+                                    )
+                                }
+                                Spacer(Modifier.weight(1f))
+                                Icon(
+                                    imageVector = Icons.Rounded.Explore,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp),
+                                    tint = cs.onSurfaceVariant,
+                                )
+                                Spacer(Modifier.weight(1f))
+                                Icon(
+                                    imageVector = Icons.Rounded.LibraryMusic,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp),
+                                    tint = cs.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
@@ -1080,3 +1117,4 @@ private fun PickerRow(
         }
     }
 }
+
