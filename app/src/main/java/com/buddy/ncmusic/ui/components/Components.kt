@@ -1,5 +1,12 @@
 package com.buddy.ncmusic.ui.components
 
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.ListItem
 import com.buddy.ncmusic.ui.theme.asShape
 import com.buddy.ncmusic.ui.theme.ExpressiveShapes
 import com.buddy.ncmusic.ui.theme.AppShapes
@@ -153,7 +160,14 @@ fun rememberBottomSafeSpace(): androidx.compose.ui.unit.Dp {
     //
     // 现在只保证**最后一项能滚到药丸上方**，滚动过程中内容会从药丸下面穿过 ——
     // 这才是悬浮底栏该有的观感。悬浮岛是浮层，允许压住末尾一点。
-    // = 药丸自身高度 + 系统导航栏，**不多留一毫米**。
+    // = 药丸自身高度 + 悬浮岛高度 + 系统导航栏。
+    //
+    // 这两项留白都由浮层本身占据（药丸 64dp、悬浮岛 72dp + 12dp 间距），
+    // 所以**不会**重现"底栏圆角外侧大片空白"的问题 —— 那次的空白来自
+    // 多出来的 24dp 外边距与 8dp 收尾间距，它们不被任何东西占据。
+    //
+    // 但悬浮岛那 84dp 不能省：省掉之后列表最后一项会被 MiniPlayer 压住，
+    // 用户怎么滑都看不到完整内容（"无法滑到最底部"）。
     //
     // 数值推导：
     //  · 留白 < 药丸高度（比如 0）：列表末项会被药丸压住一截，滚到底也看不全；
@@ -164,7 +178,7 @@ fun rememberBottomSafeSpace(): androidx.compose.ui.unit.Dp {
     //    "圆角外侧糊了一圈白色遮罩，把内容挡住了"。
     //
     // 悬浮岛是浮层，不该参与留白计算 —— 它本来就该压住内容。
-    return 64.dp + navInset
+    return 64.dp + navInset + (if (hasSong) 84.dp else 0.dp)
 }
 
 /** 带轻量按压缩放动效的 IconButton（Material 3 交互节奏，不使用弹跳过冲）。 */
@@ -415,11 +429,100 @@ fun SongDetailDialog(
         title = { Text("歌曲详情") },
         text = {
             Column {
-                DetailRow("歌名", song.name)
-                DetailRow("歌手", song.artistNames)
-                DetailRow("专辑", song.album?.name ?: "未知")
-                DetailRow("时长", formatDuration(song.duration))
-                DetailRow("歌曲 ID", song.id.toString())
+                // ---------- 头部：封面 + 歌名/歌手 ----------
+                //
+                // 原来歌名与歌手是表格里的两行（"歌名 | Stay Alive"），
+                // 标题已经叫「歌曲详情」，下面又来一行"歌名"是重复信息；
+                // 换成图形头部后，信息卡里只留真正需要逐项查阅的字段。
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CoverImage(
+                        url = song.coverUrl,
+                        modifier = Modifier.size(56.dp).clip(AppShapes.of(14.dp)),
+                        contentDescription = null,
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = song.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = song.artistNames,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                // ---------- 信息卡：MD3 ListItem ----------
+                //
+                // 原来是「标签(固定宽) + 值」的两列纯文本，五行连成一张表，
+                // 没有任何图形层次。ListItem 是 MD3 官方的列表项控件：
+                // 自带 leadingContent 图标位、headline/supporting 两级文字
+                // 与标准的 56dp 行高，规格化后不需要自己量间距。
+                Surface(
+                    shape = AppShapes.of(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    Column {
+                        ListItem(
+                            headlineContent = { Text("专辑") },
+                            supportingContent = { Text(song.album?.name ?: "未知") },
+                            leadingContent = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Album,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            colors = ListItemDefaults.colors(
+                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                            ),
+                        )
+                        ListItem(
+                            headlineContent = { Text("时长") },
+                            supportingContent = { Text(formatDuration(song.duration)) },
+                            leadingContent = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Schedule,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            colors = ListItemDefaults.colors(
+                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                            ),
+                        )
+                        ListItem(
+                            headlineContent = { Text("歌曲 ID") },
+                            supportingContent = {
+                                Text(
+                                    text = song.id.toString(),
+                                    fontFamily = FontFamily.Monospace,
+                                )
+                            },
+                            leadingContent = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Tag,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                            colors = ListItemDefaults.colors(
+                                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                            ),
+                        )
+                    }
+                }
+
                 if (onRemoveFromPlaylist != null) {
                     Spacer(Modifier.height(4.dp))
                     TextButton(
@@ -473,7 +576,16 @@ fun SongDetailDialog(
             }
         },
         confirmButton = {
-            Row {
+            // 主动作（下载）用 FilledTonalButton，次要动作（分享）用 TextButton。
+            //
+            // 原来是三个并排的文字按钮，视觉权重完全相同 ——
+            // 用户每次都要读完三个字才知道该点哪个。
+            // MD3 的按钮层级：Filled > FilledTonal > Outlined > Text，
+            // 这里两个动作 + 一个退出，层级刚好拉开。
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 TextButton(onClick = {
                     val share = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
@@ -489,14 +601,25 @@ fun SongDetailDialog(
                         )
                     }
                 }) { Text("分享") }
+
                 // 有下载任务在跑时禁用入口，避免重复发起
                 val dlBusy by DownloadController.state.collectAsState()
-                TextButton(
+                FilledTonalButton(
                     enabled = !dlBusy.running,
                     onClick = { showQualityPicker = true },
-                ) { Text("下载") }
-                TextButton(onClick = onDismiss) { Text("关闭") }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Download,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("下载")
+                }
             }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("关闭") }
         },
     )
 }

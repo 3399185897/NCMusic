@@ -505,9 +505,18 @@ fun PlayerScreen(
             if (songDetailSheet && sheetSong != null) {
                 ModalBottomSheet(
                     onDismissRequest = { songDetailSheet = false },
-                    sheetState = rememberModalBottomSheetState(),
+                    // skipPartiallyExpanded：弹出即全展开。
+                    //
+                    // 默认状态是"先停在半屏"，用户得自己往上拖才知道下面还有
+                    // 「桌面歌词」「关于歌曲」等入口 —— 这正是"弹出内容不全"。
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(bottom = 28.dp)) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(bottom = 28.dp),
+                    ) {
                         // 头部带封面缩略图。
                         //
                         // 原来只有两行文字，面板打开的第一眼没有任何图形锚点，
@@ -1675,8 +1684,7 @@ private fun DownloadQualityDialog(
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    AudioQuality.visibleDescending.forEachIndexed { index, q ->
-                        val premium = index < 2
+                    AudioQuality.visibleDescending.forEach { q ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1689,15 +1697,9 @@ private fun DownloadQualityDialog(
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (premium) {
-                                Icon(
-                                    imageVector = Icons.Rounded.HighQuality,
-                                    contentDescription = "高规格",
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.tertiary,
-                                )
-                                Spacer(Modifier.width(8.dp))
-                            }
+                            // 不加任何规格标记：档位名本身已经写清楚了
+                            // （超清母带 / 臻音全景声 / 无损 …），再叠图标或颜色
+                            // 只会让用户多一层"这个标记是什么意思"的猜测。
                             Text(
                                 text = q.label,
                                 style = MaterialTheme.typography.bodyLarge,
