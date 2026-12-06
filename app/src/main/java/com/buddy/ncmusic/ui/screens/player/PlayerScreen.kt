@@ -1,5 +1,6 @@
 package com.buddy.ncmusic.ui.screens.player
 
+import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.buddy.ncmusic.data.model.Song
@@ -1656,7 +1657,15 @@ private fun DownloadQualityDialog(
                 )
                 Spacer(Modifier.height(8.dp))
 
-                // 档位列表：高规格档用容器色 + 加粗，形成"越高越重"的梯度。
+                // 档位列表：**背景色全部一致**，规格高低改用左侧图标表达。
+                //
+                // 早先版本用「前两档着色 + 加粗」做梯度，实测这个表达有问题：
+                // 在设置类界面里，背景色差异的默认含义是"已选中 / 不可用 / 推荐"，
+                // 用它表示"规格更高"会被反复误读；而且它标的并不是最有用的信息 ——
+                // 真正决定成败的是账号权益（服务端裁决，客户端不预判）。
+                //
+                // 所以颜色退回到唯一职责（与选中态、禁用态不冲突），
+                // 规格差异交给形状：HighQuality 图标 + tertiary 色。
                 //
                 // 七档在 360×640dp 上会把弹窗撑到接近满屏，
                 // 矮屏/分屏下更会直接顶出可视区，所以限高并允许内部滚动。
@@ -1672,13 +1681,7 @@ private fun DownloadQualityDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(AppShapes.of(14.dp))
-                                .background(
-                                    if (premium) {
-                                        MaterialTheme.colorScheme.secondaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainer
-                                    },
-                                )
+                                .background(MaterialTheme.colorScheme.surfaceContainer)
                                 .clickable {
                                     DownloadController.download(song = song, quality = q.level)
                                     onDismiss()
@@ -1686,14 +1689,18 @@ private fun DownloadQualityDialog(
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            if (premium) {
+                                Icon(
+                                    imageVector = Icons.Rounded.HighQuality,
+                                    contentDescription = "高规格",
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                            }
                             Text(
                                 text = q.label,
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (premium) {
-                                    FontWeight.SemiBold
-                                } else {
-                                    FontWeight.Normal
-                                },
                                 modifier = Modifier.weight(1f),
                             )
                             q.specText?.let {
