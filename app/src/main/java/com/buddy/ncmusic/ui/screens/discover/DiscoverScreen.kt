@@ -14,6 +14,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.OutlinedButton
+import com.buddy.ncmusic.ui.components.RankBadge
 import com.buddy.ncmusic.ui.components.EmptyState
 import com.buddy.ncmusic.ui.components.ExpressiveLoadingIndicator
 import com.buddy.ncmusic.ui.components.rememberBottomSafeSpace
@@ -496,48 +497,7 @@ private fun RankCard(
                     .padding(vertical = 5.dp, horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // 前三名用多边形徽章承载：名次是榜单的情绪焦点，
-                // 按设计总纲「静则超椭圆、动则多边形」，这里该用 ExpressiveShapes。
-                //
-                // 之前只是一个染成 primary 的数字，第一眼分不出"1、2、3"和
-                // "4、5、6" 有什么本质差别。
-                Box(
-                    modifier = Modifier.width(28.dp),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    if (index < 3) {
-                        val badgeContainer = when (index) {
-                            0 -> MaterialTheme.colorScheme.primaryContainer
-                            1 -> MaterialTheme.colorScheme.secondaryContainer
-                            else -> MaterialTheme.colorScheme.tertiaryContainer
-                        }
-                        val badgeContent = when (index) {
-                            0 -> MaterialTheme.colorScheme.onPrimaryContainer
-                            1 -> MaterialTheme.colorScheme.onSecondaryContainer
-                            else -> MaterialTheme.colorScheme.onTertiaryContainer
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(22.dp)
-                                .clip(ExpressiveShapes.Cookie9Sided.asShape())
-                                .background(badgeContainer),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = "${index + 1}",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = badgeContent,
-                            )
-                        }
-                    } else {
-                        Text(
-                            text = "${index + 1}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                RankBadge(index = index)
                 CoverImage(
                     url = song.coverUrl,
                     // 缩略图圆角统一走主题 shape（medium = 12dp）。

@@ -81,7 +81,13 @@ fun ArtistScreen(
                 contentPadding = PaddingValues(bottom = rememberBottomSafeSpace()),
             ) {
                 itemsIndexed(songs) { index, song ->
-                    SongListItem(song = song, onClick = { onPlay(songs, index) }, showDivider = index > 0)
+                    SongListItem(
+                        song = song,
+                        onClick = { onPlay(songs, index) },
+                        showDivider = index > 0,
+                        // 热门作品本身是按热度排序的，序号就是这个语义的一部分
+                        rank = index,
+                    )
                 }
             }
         }

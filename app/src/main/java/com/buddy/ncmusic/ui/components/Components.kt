@@ -1,5 +1,7 @@
 package com.buddy.ncmusic.ui.components
 
+import com.buddy.ncmusic.ui.theme.asShape
+import com.buddy.ncmusic.ui.theme.ExpressiveShapes
 import com.buddy.ncmusic.ui.theme.AppShapes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -216,6 +218,13 @@ fun SongListItem(
      * 传 null 时详情弹窗不显示该入口。
      */
     onRemoveFromPlaylist: (() -> Unit)? = null,
+    /**
+     * 排名序号（从 0 起）。传 null 则不显示序号。
+     *
+     * 「热门作品」「飙升榜」这类**本身带排序语义**的列表需要它；
+     * 搜索结果、历史记录这类无序列表不传。
+     */
+    rank: Int? = null,
 ) {
     var showDetail by remember { mutableStateOf(false) }
     if (showDetail) {
@@ -287,6 +296,10 @@ fun SongListItem(
                 .padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (rank != null) {
+                RankBadge(index = rank)
+                Spacer(Modifier.width(4.dp))
+            }
             CoverImage(
                 url = song.coverUrl,
                 modifier = Modifier.size(50.dp).clip(MaterialTheme.shapes.medium),
@@ -949,4 +962,58 @@ fun rememberCoverColor(url: String?): Color? {
         }
     }
     return color
+}
+
+/**
+ * 排名序号：前三名用多边形徽章，其余为等宽数字。
+ *
+ * 抽成组件的原因：榜单卡与歌手页「热门作品」都需要它，
+ * 两处各写一份必然漂移（此前榜单是内联实现，歌手页干脆没有序号）。
+ *
+ * 固定 28dp 宽并左对齐 —— 带序号与不带序号的列表，封面起始 x 坐标一致，
+ * 切换时不会整体横移。
+ */
+@Composable
+fun RankBadge(
+    index: Int,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.width(28.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        if (index < 3) {
+            // 名次是情绪焦点，按「静则超椭圆、动则多边形」用 ExpressiveShapes
+            val badgeContainer = when (index) {
+                0 -> MaterialTheme.colorScheme.primaryContainer
+                1 -> MaterialTheme.colorScheme.secondaryContainer
+                else -> MaterialTheme.colorScheme.tertiaryContainer
+            }
+            val badgeContent = when (index) {
+                0 -> MaterialTheme.colorScheme.onPrimaryContainer
+                1 -> MaterialTheme.colorScheme.onSecondaryContainer
+                else -> MaterialTheme.colorScheme.onTertiaryContainer
+            }
+            Box(
+                modifier = Modifier
+                    .size(22.dp)
+                    .clip(ExpressiveShapes.Cookie9Sided.asShape())
+                    .background(badgeContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "${index + 1}",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = badgeContent,
+                )
+            }
+        } else {
+            Text(
+                text = "${index + 1}",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
