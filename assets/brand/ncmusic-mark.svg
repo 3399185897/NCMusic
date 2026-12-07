@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title desc">
+  <title id="title">云音 NCMusic</title>
+  <desc id="desc">红色圆形背景上的白色声波云图标</desc>
+  <rect width="108" height="108" rx="26" fill="#D13030"/>
+  <path
+    fill="#FFFBF4"
+    fill-rule="evenodd"
+    d="M35 70C28.8 70 24 65.2 24 59c0-6.6 5-11.8 11.6-12.4C38 39.2 44.7 34 52.3 34c8.3 0 15.4 6 17.2 14.2 6.9.5 12.5 6 12.5 12.8 0 5.9-4.8 9-10.2 9ZM42 52a2 2 0 0 1 4 0v9a2 2 0 0 1-4 0Zm9-6a2 2 0 0 1 4 0v15a2 2 0 0 1-4 0Zm9 10a2 2 0 0 1 4 0v5a2 2 0 0 1-4 0Z"
+  />
+</svg>

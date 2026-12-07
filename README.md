@@ -1,112 +1,232 @@
 <div align="center">
 
+<img src="assets/brand/ncmusic-mark.svg" width="104" alt="云音 NCMusic 图标">
+
 # 云音 NCMusic
 
-**为 Android 打造的网易云音乐第三方客户端**
+**把「今天听什么」重新做成一屏之内的事。**
 
-Jetpack Compose · Material 3 Expressive · Media3
+网易云音乐第三方 Android 客户端，以 Material 3 Expressive 为骨架，
+用大标题、圆润容器、封面取色和克制的动效组织每一次播放。
 
-[![Release](https://img.shields.io/github/v/release/3399185897/NCMusic?display_name=tag&label=Release&color=0b57d0)](https://github.com/3399185897/NCMusic/releases/latest)
-[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#兼容性)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.3-7F52FF?logo=kotlin&logoColor=white)](#技术栈)
-[![Compose](https://img.shields.io/badge/Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white)](#技术栈)
-[![License](https://img.shields.io/badge/License-GPL--3.0-blue)](LICENSE)
+<br>
 
-[下载最新版本](https://github.com/3399185897/NCMusic/releases/latest) · [问题反馈](https://github.com/3399185897/NCMusic/issues)
+[![下载 v1.5.0](https://img.shields.io/badge/下载-v1.5.0-D13030?style=for-the-badge&logo=android&logoColor=white)](https://github.com/3399185897/NCMusic/releases/tag/v1.5.0)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#开始使用)
+[![GPL-3.0](https://img.shields.io/badge/GPL-3.0-2465D8?style=for-the-badge)](LICENSE)
 
-<img src="screenshots/v1.5-home.jpg" width="330" alt="云音 NCMusic 推荐首页">
+<br>
+
+<img src="screenshots/v1.5-home.jpg" width="260" alt="推荐首页">
+<img src="screenshots/v1.5-daily-history.jpg" width="260" alt="历史每日推荐">
+<img src="screenshots/v1.5-player.jpg" width="260" alt="沉浸播放器">
 
 </div>
 
-## v1.5.0 更新
+---
 
-- 每日推荐历史扩展为最近 30 个推荐批次，按账号隔离，并遵循每天 06:00 换批规则。
-- 恢复原始波浪进度条，已播放段显示波浪，未播放段保持直线，暂停时波浪自然摊平。
-- 修正无历史日期的空状态图标，改为单色云朵与独立声波柱。
-- 统一 Material 3 shared-axis 页面转场，并完整响应系统“移除动画”设置。
-- 主题设置使用真实主页等比预览，搜索状态、账号切换和启动预取逻辑进一步稳定。
+## 这不是另一个播放器外壳
 
-完整构建与更新说明见 [v1.5.0 Release](https://github.com/3399185897/NCMusic/releases/tag/v1.5.0)。
+云音从「今天听什么」出发，把推荐、搜索、播放和歌词串成一条连续路径。
+你不需要在层叠的页面里寻找入口，首页已经给出最可能想听的内容。
 
-## 界面预览
+| 打开就听 | 找到想听的 | 沉浸其中 |
+| :---: | :---: | :---: |
+| **每日推荐**<br>每天 06:00 换批，最近 30 个批次可以回看。 | **发现与搜索**<br>歌曲、歌单、歌手和排行榜共用一套搜索体验。 | **播放器与歌词**<br>封面决定氛围，歌词跟随当前句，控件只在需要时出现。 |
+| **私人雷达**<br>随账号口味变化，不重复推荐歌单。 | **听歌识曲**<br>听见一首歌，直接从结果开始播放。 | **桌面歌词**<br>离开应用后，歌词仍可悬浮、拖动与锁定。 |
+| **播放全部**<br>列表即队列，单曲与整组播放语义一致。 | **本地音乐**<br>设备曲库和下载内容与在线内容放在一起。 | **播放记忆**<br>重新打开应用，仍从上次那首歌继续。 |
 
-以下截图来自 `v1.5.0` 的 MuMu 模拟器验收版本。
+## 一条路径，四个画面
 
-| 推荐首页 | 历史每日推荐 |
-| :---: | :---: |
-| <img src="screenshots/v1.5-home.jpg" width="320" alt="推荐首页"> | <img src="screenshots/v1.5-daily-history.jpg" width="320" alt="历史每日推荐"> |
-| **每日推荐与私人雷达**<br><sub>Expressive 大标题、可切换推荐卡片，以及随账号变化的雷达与推荐歌单。</sub> | **最近 30 个推荐批次**<br><sub>按日期回看每日推荐，明确展示有无记录，并支持整组播放。</sub> |
+<table>
+<tr>
+<td width="25%" valign="top">
 
-| 沉浸播放器 | 发现与搜索 |
-| :---: | :---: |
-| <img src="screenshots/v1.5-player.jpg" width="320" alt="沉浸播放器"> | <img src="screenshots/v1.5-discover.jpg" width="320" alt="发现与搜索"> |
-| **封面取色与原版波形**<br><sub>歌词、音质标记和播放控制集中在同一空间，播放段以波浪线表达。</sub> | **热门搜索与排行榜**<br><sub>歌曲、歌单、歌手统一搜索，热门词和多类榜单提供快速入口。</sub> |
+### 01 · 推荐
 
-| 我的音乐 | 设置 |
-| :---: | :---: |
-| <img src="screenshots/v1.5-library.jpg" width="320" alt="我的音乐"> | <img src="screenshots/v1.5-settings.jpg" width="320" alt="设置"> |
-| **资料、统计与本地曲库**<br><sub>我喜欢的音乐、累计听歌、最近播放、本地音乐和自建歌单集中管理。</sub> | **分组式 Material 3 设置**<br><sub>外观、主页组件、启动页、音质、播放增强和定时关闭分区清晰。</sub> |
+大标题先告诉你今天是哪一天。每日推荐卡给出当天的完整歌单，雷达与推荐歌单继续向下延伸。
 
-| 主题设置 | 空状态 |
-| :---: | :---: |
-| <img src="screenshots/v1.5-theme.jpg" width="320" alt="主题设置"> | <img src="screenshots/v1.5-empty-state.jpg" width="320" alt="历史空状态"> |
-| **所见即所得的主题预览**<br><sub>用真实主页等比缩小后预览 Monet、自选色、默认配色、明暗与纯黑效果。</sub> | **统一、克制的空状态**<br><sub>单色云朵轮廓与独立声波柱组合，清楚说明当前日期没有历史记录。</sub> |
+</td>
+<td width="25%" valign="top">
 
-## 主要功能
+### 02 · 回看
 
-**账号与登录**
+日期轴固定展示最近 30 个推荐批次。有记录、无记录和当天状态使用同一套视觉语言。
 
-- 支持二维码、手机号密码、短信验证码和 Cookie 登录。
-- 每日推荐、雷达、推荐歌单等账号内容在切换账号后隔离刷新。
+</td>
+<td width="25%" valign="top">
 
-**播放与队列**
+### 03 · 播放
 
-- Media3 ExoPlayer 后台播放、通知栏控制与媒体会话。
-- 标准、较高、极高、无损、Hi-Res、超清母带六档音质选择。
-- 顺序、列表、单曲、随机播放，以及播放队列和睡眠定时。
-- 播放器封面动态取色，原版波浪进度条支持点击与拖动 seek。
+封面主色同时影响背景、歌词和控件。播放、暂停、上一曲、下一曲和喜欢保持单手可达。
 
-**歌词与听歌体验**
+</td>
+<td width="25%" valign="top">
 
-- 全屏滚动歌词、逐行高亮、翻译同步和自动定位。
-- 桌面悬浮歌词支持拖动、配色和锁定。
-- 十段均衡器、响度增强、切歌淡入淡出、USB 独占输出与解码模式切换。
+### 04 · 歌词
 
-**发现与音乐库**
+当前句高亮，翻译跟随原文。手动滑动后暂停自动定位，稍后自然恢复。
 
-- 每日推荐、私人雷达、推荐歌单、热门搜索和排行榜。
-- 歌曲、歌单、歌手三类搜索结果统一管理。
-- 我喜欢的音乐、最近播放、本地音乐、自建歌单和听歌统计。
-- 听歌识曲、歌曲下载、收藏和分享。
+</td>
+</tr>
+</table>
 
-**外观与动效**
+## 界面导览
 
-- Material 3 Expressive 组件、药丸悬浮底栏和悬浮播放岛。
-- Monet 壁纸取色、自选主题色、应用默认配色、深色模式与 AMOLED 纯黑。
-- 自定义背景、悬浮岛间距和真实主页主题预览。
-- Navigation Compose shared-axis 转场、播放器上滑转场和歌词轻量上浮。
-- 同时响应系统动画、窗口动画和转场动画缩放，减少动态效果时自动降级。
+<table>
+<tr>
+<td width="50%" valign="top">
 
-## 下载与安装
+<img src="screenshots/v1.5-home.jpg" width="100%" alt="推荐首页">
 
-从 [Releases](https://github.com/3399185897/NCMusic/releases/latest) 下载最新 APK，安装前需允许当前文件管理器安装未知来源应用。
+**推荐首页**
 
-Release 同时提供：
+Expressive 大标题、可切换的每日推荐、雷达轮播和推荐歌单形成一条连续的浏览路径。
 
-- `NCMusic-v1.5.0.apk`，可直接安装的应用包。
-- `NCMusic-v1.5.0-source.zip`，对应标签的完整源码快照。
-- GitHub 自动生成的 `Source code (zip)` 与 `Source code (tar.gz)`。
+</td>
+<td width="50%" valign="top">
 
-## 兼容性
+<img src="screenshots/v1.5-daily-history.jpg" width="100%" alt="历史每日推荐">
 
-| 项目 | 要求 |
-| :--- | :--- |
-| 系统 | Android 8.0（API 24）及以上 |
-| 构建 | JDK 17、Android SDK 36 |
-| 网络 | 首次登录及在线播放需要网络 |
-| 存储 | 下载、缓存与封面会占用本地空间 |
+**历史每日推荐**
 
-## 本地构建
+横向日期轴负责回看，播放全部负责立刻开始。记录仅保存在当前设备，并按账号隔离。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="screenshots/v1.5-player.jpg" width="100%" alt="沉浸播放器">
+
+**沉浸播放器**
+
+封面、歌词预览、歌曲信息和播放控制共享一张色板，音质档位直接显示在封面之上。
+
+</td>
+<td width="50%" valign="top">
+
+<img src="screenshots/v1.5-discover.jpg" width="100%" alt="发现与搜索">
+
+**发现与搜索**
+
+热搜词提供即时入口，排行榜承接浏览需求，搜索结果可在歌曲、歌单和歌手之间切换。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="screenshots/v1.5-library.jpg" width="100%" alt="我的音乐">
+
+**我的音乐**
+
+资料、喜欢、听歌统计、最近播放、本地音乐和自建歌单使用色彩磁贴分区。
+
+</td>
+<td width="50%" valign="top">
+
+<img src="screenshots/v1.5-settings.jpg" width="100%" alt="设置">
+
+**设置**
+
+外观、主页组件、启动页、音质、播放增强和定时关闭按使用频率组织。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+<img src="screenshots/v1.5-theme.jpg" width="100%" alt="主题设置">
+
+**主题设置**
+
+真实主页的等比预览让配色变化立即可见，Monet、自选色、默认配色与明暗模式互不干扰。
+
+</td>
+<td width="50%" valign="top">
+
+<img src="screenshots/v1.5-empty-state.jpg" width="100%" alt="无历史记录的空状态">
+
+**空状态**
+
+单色云朵与独立声波柱构成品牌化的空状态，文案直接说明为什么没有内容。
+
+</td>
+</tr>
+</table>
+
+## 设计语言
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 大标题，不是小标签
+
+页面用日期、歌名和统计数字建立层级。信息先被看见，再被点击。
+
+</td>
+<td width="33%" valign="top">
+
+### 圆润，但有秩序
+
+卡片、磁贴、底栏和悬浮岛使用不同圆角与容器色，层级依靠形状和色彩区分。
+
+</td>
+<td width="33%" valign="top">
+
+### 动效服务于方向
+
+页面沿共享轴移动，播放器自底部展开，歌词轻量上浮。系统关闭动画后立即切换。
+
+</td>
+</tr>
+</table>
+
+主题可以跟随壁纸、跟随封面，也可以完全由你决定。
+
+- **Monet**：使用系统壁纸生成整套配色。
+- **自选主题色**：从颜色种子派生完整色板。
+- **应用默认**：使用云音内置配色。
+- **明暗与纯黑**：浅色、深色和 AMOLED 纯黑独立切换。
+- **封面取色**：播放器与悬浮岛跟随当前歌曲。
+
+## 声音也不被忽略
+
+播放不只是「点下去有声音」。云音把音质、输出和听感放进同一个设置体系。
+
+- 六档音质，从标准到超清母带。
+- 十段均衡器与响度增强。
+- 切歌淡入淡出。
+- USB 音频设备独占输出。
+- 硬解与软解切换。
+- 睡眠定时与自定义停止时间。
+
+## v1.5.0 的变化
+
+这一版把重点放在每日推荐、页面动效和状态稳定性上。
+
+- 每日推荐历史扩展为最近 30 个推荐批次，并遵循每天 06:00 换批。
+- 无历史日期使用新的单色声波云空状态。
+- 页面转场统一为 Material 3 shared-axis。
+- 主题设置使用真实主页等比预览。
+- 搜索、账号切换与启动预取的状态逻辑更加稳定。
+
+完整版本记录见 [CHANGELOG.md](CHANGELOG.md)，构建与下载地址见 [v1.5.0 Release](https://github.com/3399185897/NCMusic/releases/tag/v1.5.0)。
+
+## 开始使用
+
+### 安装
+
+1. 前往 [v1.5.0 Release](https://github.com/3399185897/NCMusic/releases/tag/v1.5.0)。
+2. 下载 `NCMusic-v1.5.0.apk`。
+3. 允许当前文件管理器安装未知来源应用。
+4. 打开云音并登录网易云账号。
+
+### 从源码构建
+
+需要 JDK 17 和 Android SDK 36。
 
 ```bash
 git clone https://github.com/3399185897/NCMusic.git
@@ -120,11 +240,7 @@ Windows：
 .\gradlew.bat assembleRelease --console=plain
 ```
 
-默认 Release 开启 R8 代码与资源收缩。APK 输出到：
-
-```text
-app/build/outputs/apk/release/app-release.apk
-```
+APK 输出到 `app/build/outputs/apk/release/app-release.apk`。Release 构建默认开启 R8 代码与资源收缩。
 
 如需使用自己的签名，在仓库根目录的 `local.properties` 中添加：
 
@@ -135,27 +251,29 @@ RELEASE_KEY_ALIAS=***
 RELEASE_KEY_PASSWORD=***
 ```
 
-未配置发布密钥时，项目会使用 debug 签名完成本地构建，方便直接体验。
+未配置发布密钥时，项目会使用 debug 签名完成本地构建。
 
-## 技术栈
+## 技术构成
 
 | 层 | 选型 |
 | :--- | :--- |
-| UI | Jetpack Compose、Material 3 Expressive、Navigation Compose |
-| 播放 | Media3 ExoPlayer、MediaSession、自建 DirectApi |
+| 界面 | Jetpack Compose、Material 3 Expressive、Navigation Compose |
+| 播放 | Media3 ExoPlayer、MediaSession |
+| 网络 | 自建 DirectApi，封装网易云接口 |
 | 数据 | DataStore、内存缓存、本地每日推荐存档、Coil |
-| 构建 | Kotlin、Gradle、AGP、R8 代码与资源收缩 |
+| 构建 | Kotlin、Gradle、AGP、R8 |
 | 架构 | 单 Activity、Compose Navigation、常驻页面 Pager |
 
-## 数据与隐私
+## 数据边界
 
-- 每日推荐历史保存在当前设备的应用私有目录，不额外上传到第三方服务器。
+- 每日推荐历史保存在当前设备的应用私有目录。
 - 历史记录按网易云账号 ID 隔离，最多保留最近 30 个推荐批次。
-- 应用不包含统计 SDK，登录 Cookie 与偏好设置仅保存在本机。
+- 应用不包含统计 SDK。
+- 登录 Cookie 与偏好设置仅保存在本机。
 
 ## 致谢
 
-- 启动动画机制参考 [FluxDown](https://github.com/zerx-lab/FluxDown)（Apache-2.0）的 `LaunchReveal`。
+- 启动动画机制参考 [FluxDown](https://github.com/zerx-lab/FluxDown) 的 `LaunchReveal`。
 - 界面语言参考 Material 3 Expressive、Pixel UI 与 SukiSU-Ultra。
 - 感谢所有提交 Issue、反馈问题和参与测试的用户。
 
@@ -169,6 +287,6 @@ RELEASE_KEY_PASSWORD=***
 
 <div align="center">
 
-**如果这个项目对你有帮助，欢迎点一个 Star。**
+**如果云音陪你听完了今天，欢迎点一个 Star。**
 
 </div>
