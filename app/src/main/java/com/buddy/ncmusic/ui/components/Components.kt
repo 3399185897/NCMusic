@@ -22,6 +22,7 @@ import com.buddy.ncmusic.ui.theme.contrastOn
 import com.buddy.ncmusic.ui.theme.ColorStandard
 import com.buddy.ncmusic.ui.theme.PaletteStyle
 import com.buddy.ncmusic.ui.theme.rememberAlbumColorScheme
+import com.buddy.ncmusic.ui.util.IslandGapPreview
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.buddy.ncmusic.ui.util.Md3Motion
 import com.buddy.ncmusic.ui.util.rememberReduceMotion
@@ -143,9 +144,11 @@ fun rememberBottomSafeSpace(): androidx.compose.ui.unit.Dp {
     val prefs = com.buddy.ncmusic.NCMusicApp.instance.userPreferences
     val state by prefs.userStateFlow.collectAsState(initial = null)
     val floating = state?.bottomBarStyle == "floating"
+    val miniPlayerGap = (IslandGapPreview.live ?: state?.miniPlayerGap ?: 0)
+        .coerceIn(0, 40).dp
 
     if (!floating) {
-        return if (hasSong) 84.dp else 8.dp
+        return if (hasSong) 84.dp + miniPlayerGap else 8.dp
     }
 
     // 药丸：64dp 高 + 上下各 12dp 外边距；再加系统导航栏高度
@@ -178,7 +181,7 @@ fun rememberBottomSafeSpace(): androidx.compose.ui.unit.Dp {
     //    "圆角外侧糊了一圈白色遮罩，把内容挡住了"。
     //
     // 悬浮岛是浮层，不该参与留白计算 —— 它本来就该压住内容。
-    return 64.dp + navInset + (if (hasSong) 84.dp else 0.dp)
+    return 64.dp + navInset + (if (hasSong) 84.dp + miniPlayerGap else 0.dp)
 }
 
 /** 带轻量按压缩放动效的 IconButton（Material 3 交互节奏，不使用弹跳过冲）。 */
@@ -424,11 +427,14 @@ fun SongDetailDialog(
         )
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("歌曲详情") },
-        text = {
-            Column {
+    // 音质选择是歌曲详情之上的模态任务。同一时刻只保留最上层弹窗，
+    // 避免两层遮罩、返回键和焦点顺序互相干扰。
+    if (!showQualityPicker) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("歌曲详情") },
+            text = {
+                Column {
                 // ---------- 头部：封面 + 歌名/歌手 ----------
                 //
                 // 原来歌名与歌手是表格里的两行（"歌名 | Stay Alive"），
@@ -573,9 +579,9 @@ fun SongDetailDialog(
                         )
                     }
                 }
-            }
-        },
-        confirmButton = {
+                }
+            },
+            confirmButton = {
             // 主动作（下载）用 FilledTonalButton，次要动作（分享）用 TextButton。
             //
             // 原来是三个并排的文字按钮，视觉权重完全相同 ——
@@ -617,11 +623,12 @@ fun SongDetailDialog(
                     Text("下载")
                 }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("关闭") }
-        },
-    )
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) { Text("关闭") }
+            },
+        )
+    }
 }
 
 /** 可选下载音质：code / 名称 / 近似码率(kbps) */
@@ -968,11 +975,8 @@ fun MiniPlayer(
                 //
                 // 之前按"滑动切歌已覆盖"的判断把它删掉了，实际用起来不成立 ——
                 // 左右滑动是个隐藏手势，没有任何视觉提示，用户第一反应仍是找按钮。
-                // 现在加回来，但用 40dp 的紧凑尺寸（而不是原来的 48dp），
-                // 三个按钮一共 128dp，比最早的 144dp 省下 16dp 给歌名。
                 FilledTonalIconButton(
                     onClick = { PlaybackManager.previous() },
-                    modifier = Modifier.size(40.dp),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1018,7 +1022,6 @@ fun MiniPlayer(
 
                 FilledTonalIconButton(
                     onClick = { PlaybackManager.next() },
-                    modifier = Modifier.size(40.dp),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,6 +1,5 @@
 package com.buddy.ncmusic.ui.screens.home
 
-import com.buddy.ncmusic.data.local.DailyRecommendStore
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.coroutineScope
 import androidx.lifecycle.ViewModel
@@ -20,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * 首页各区域的加载状态。
@@ -58,8 +58,6 @@ class HomeViewModel : ViewModel() {
 
     private val _dailySongs = MutableStateFlow(ContentCache.dailySongs.orEmpty())
 
-    /** 历史每日推荐存档（服务端不提供回溯接口，只能客户端按日期记） */
-    private val dailyStore = DailyRecommendStore(NCMusicApp.instance)
     val dailySongs: StateFlow<List<Song>> = _dailySongs.asStateFlow()
 
     private val _playlists = MutableStateFlow(ContentCache.personalizedPlaylists.orEmpty())
@@ -106,6 +104,37 @@ class HomeViewModel : ViewModel() {
     private val _sectionState = MutableStateFlow(HomeSectionState())
     val sectionState: StateFlow<HomeSectionState> = _sectionState.asStateFlow()
 
+    /**
+     * 账号代次。
+     *
+     * 账号状态变化时先递增，再清空旧内容并发起新请求。旧请求在返回前后
+     * 都会核对代次，因此无法再把上一位账号的数据写回 StateFlow 或缓存。
+     */
+    private val accountGeneration = AtomicLong(ContentCache.userScopeGeneration())
+
+    private fun isCurrentGeneration(generation: Long): Boolean =
+        accountGeneration.get() == generation &&
+            ContentCache.userScopeGeneration() == generation
+
+    /** 清空账号级内容；返回调用方发起请求时必须使用的代次。 */
+    private fun clearPersonalizedState(
+        daily: SectionStatus,
+        playlists: SectionStatus,
+        radar: SectionStatus,
+    ): Long {
+        // 登录流程本身会先清一次全局缓存；这里再清一次并把首页代次对齐到
+        // 缓存的最新代次。两层使用同一个数值，旧请求在任意一层都会失效。
+        ContentCache.clearUserScoped()
+        accountGeneration.set(ContentCache.userScopeGeneration())
+        _dailySongs.value = emptyList()
+        _playlists.value = emptyList()
+        _radarPlaylists.value = emptyList()
+        _sectionState.update {
+            it.copy(daily = daily, playlists = playlists, radar = radar)
+        }
+        return accountGeneration.get()
+    }
+
     init {
         load()
         // 监听账号身份变化：登录、退出或切换账号后，个性化区块必须立即
@@ -117,34 +146,22 @@ class HomeViewModel : ViewModel() {
                 .drop(1) // 首次状态由上面的 load() 负责
                 .collectLatest { (isLoggedIn, _) ->
                     if (isLoggedIn) {
-                        // 立即清掉上一位账号的内存数据，避免新内容返回前仍短暂
-                        // 展示旧账号的每日推荐、推荐歌单和雷达卡片。
-                        _dailySongs.value = emptyList()
-                        _playlists.value = emptyList()
-                        _radarPlaylists.value = emptyList()
-                        _sectionState.update {
-                            it.copy(
-                                daily = SectionStatus.Loading,
-                                playlists = SectionStatus.Loading,
-                                radar = SectionStatus.Loading,
-                            )
-                        }
+                        clearPersonalizedState(
+                            daily = SectionStatus.Loading,
+                            playlists = SectionStatus.Loading,
+                            radar = SectionStatus.Loading,
+                        )
                         coroutineScope {
                             launch { loadDaily(force = true) }
                             launch { loadPlaylists(force = true) }
                             launch { loadRadar(force = true) }
                         }
                     } else {
-                        _dailySongs.value = emptyList()
-                        _playlists.value = emptyList()
-                        _radarPlaylists.value = emptyList()
-                        _sectionState.update {
-                            it.copy(
-                                daily = SectionStatus.Empty,
-                                playlists = SectionStatus.Empty,
-                                radar = SectionStatus.Empty,
-                            )
-                        }
+                        clearPersonalizedState(
+                            daily = SectionStatus.Empty,
+                            playlists = SectionStatus.Empty,
+                            radar = SectionStatus.Empty,
+                        )
                     }
                 }
         }
@@ -239,10 +256,12 @@ class HomeViewModel : ViewModel() {
     }
 
     private suspend fun loadRadar(force: Boolean = false) {
+        val generation = accountGeneration.get()
         // 用**分区**新鲜度：全局 isFresh() 会被榜单等其它分区的写入误判为"新鲜"，
         // 导致雷达有缓存但实际为空时不再请求。
         if (!force && ContentCache.isFreshRadar()) {
             ContentCache.radarPlaylists?.takeIf { it.isNotEmpty() }?.let { data ->
+                if (!isCurrentGeneration(generation)) return
                 _radarPlaylists.value = data
                 _sectionState.update {
                     it.copy(radar = if (data.isEmpty()) SectionStatus.Empty else SectionStatus.Ready)
@@ -252,6 +271,7 @@ class HomeViewModel : ViewModel() {
         }
         when (val r = repo.radarPlaylists(limit = 7, refresh = force)) {
             is ApiResult.Success -> {
+                if (!isCurrentGeneration(generation)) return
                 val data = r.data.distinctBy { it.id }.take(7)
                 // 空结果不覆盖：刷新失败时保留上一次的雷达卡片，
                 // 而不是把区块直接抹掉。
@@ -260,7 +280,7 @@ class HomeViewModel : ViewModel() {
                     return
                 }
                 _radarPlaylists.value = data
-                ContentCache.storeRadar(data)
+                ContentCache.storeRadar(data, generation)
                 // 反向去重：若推荐歌单先返回，这里把与雷达重复的移除。
                 //
                 // ⚠️ 去重后必须保证"仍有内容"。曾出现：推荐歌单与雷达高度重合，
@@ -276,6 +296,7 @@ class HomeViewModel : ViewModel() {
                 }
             }
             is ApiResult.Error -> {
+                if (!isCurrentGeneration(generation)) return
                 // 雷达需要登录，AUTH 类失败不提示重试（重试也不会成功）
                 _sectionState.update {
                     it.copy(
@@ -309,8 +330,10 @@ class HomeViewModel : ViewModel() {
     }
 
     private suspend fun loadPlaylists(force: Boolean = false) {
+        val generation = accountGeneration.get()
         if (!force && ContentCache.isFreshPlaylists()) {
             ContentCache.personalizedPlaylists?.takeIf { it.isNotEmpty() }?.let { data ->
+                if (!isCurrentGeneration(generation)) return
                 _playlists.value = data
                 _sectionState.update {
                     it.copy(
@@ -322,6 +345,7 @@ class HomeViewModel : ViewModel() {
         }
         when (val r = repo.recommendPlaylists()) {
             is ApiResult.Success -> {
+                if (!isCurrentGeneration(generation)) return
                 // 与雷达区块去重：官方客户端里这两个区块都来自账号口味，
                 // 数据源（每日推荐歌单）相同，重复展示没有信息量。
                 // 雷达先加载完成时这里过滤；反之由 loadRadar 末尾再做一次。
@@ -349,10 +373,11 @@ class HomeViewModel : ViewModel() {
                 val data = if (filtered.size >= 4) filtered else r.data
                 _playlists.value = data
                 // 缓存存**未过滤**的原始数据
-                ContentCache.storePersonalized(r.data)
+                ContentCache.storePersonalized(r.data, generation)
                 _sectionState.update { it.copy(playlists = SectionStatus.Ready) }
             }
             is ApiResult.Error -> {
+                if (!isCurrentGeneration(generation)) return
                 // 已有数据时不覆盖为失败：展示旧数据比展示错误更有用
                 if (_playlists.value.isEmpty()) {
                     _sectionState.update {
@@ -410,11 +435,13 @@ class HomeViewModel : ViewModel() {
 
     /** 每日推荐需登录，未登录时静默失败 */
     private suspend fun loadDaily(force: Boolean = false) {
+        val generation = accountGeneration.get()
         // 只认「每日推荐自己的」缓存时间戳。
         // 并且缓存为空时继续走网络 —— 空列表可能来自未登录/令牌未就绪的那次请求，
         // 不能在 TTL 内一直把它当成有效结果（这正是"已登录却显示不了每日推荐"的成因）。
         if (!force && ContentCache.isFreshDaily()) {
             ContentCache.dailySongs?.takeIf { it.isNotEmpty() }?.let { data ->
+                if (!isCurrentGeneration(generation)) return
                 _dailySongs.value = data
                 _sectionState.update {
                     it.copy(daily = if (data.isEmpty()) SectionStatus.Empty else SectionStatus.Ready)
@@ -424,19 +451,13 @@ class HomeViewModel : ViewModel() {
         }
         when (val r = repo.recommendSongs()) {
             is ApiResult.Success -> {
+                if (!isCurrentGeneration(generation)) return
                 val data = r.data
                 // 空结果不回填：保留上一次的内容（如果有），
                 // 避免一次瞬时失败把整块抹掉。
                 if (data.isNotEmpty()) {
                     _dailySongs.value = data
-                    ContentCache.storeDaily(data)
-                    // 落一份按日期的历史存档。
-                    //
-                    // 只在**网络返回**时写：缓存命中时拿到的可能是昨天那批
-                    // （ContentCache 的 TTL 跨天），写进去会把昨天的内容记成今天。
-                    // 归档用本地自然日 —— 接口每天 6:00 换批，
-                    // 按自然日切分足够用户回看，不追求精确到小时。
-                    dailyStore.save(data)
+                    ContentCache.storeDaily(data, generation)
                     _sectionState.update { it.copy(daily = SectionStatus.Ready) }
                 } else if (_dailySongs.value.isEmpty()) {
                     _sectionState.update { it.copy(daily = SectionStatus.Empty) }
@@ -445,6 +466,7 @@ class HomeViewModel : ViewModel() {
                 }
             }
             is ApiResult.Error -> {
+                if (!isCurrentGeneration(generation)) return
                 if (_dailySongs.value.isEmpty()) {
                     // 每日推荐需登录：AUTH 类失败应引导登录而非提供重试
                     _sectionState.update {

@@ -1,8 +1,8 @@
 package com.buddy.ncmusic.ui.theme
 
 import com.buddy.ncmusic.ui.util.rememberReduceMotion
+import com.buddy.ncmusic.ui.util.Md3Motion
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,7 +80,7 @@ fun ColorRevealOverlay(durationMillis: Int = 820) {
         }
         progress.animateTo(
             targetValue = 1f,
-            animationSpec = tween(durationMillis, easing = FastOutSlowInEasing),
+            animationSpec = tween(durationMillis, easing = Md3Motion.Emphasized),
         )
         ColorRevealState.clear()
     }

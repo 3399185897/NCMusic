@@ -48,6 +48,9 @@ object StartupPrefetcher {
             //   · 首页在缓存 TTL 内一直展示这批"未登录默认数据"，
             //     表现为「不随账号变化」「与官方客户端不一致」
             repo.ensureCookieRestored()
+            // 账号级请求可能在预热途中遇到登录、退出或切换账号。
+            // 写入时带上启动时的缓存代次，旧账号响应不会重新污染新账号缓存。
+            val userScopeGeneration = ContentCache.userScopeGeneration()
             val tasks = buildList<suspend () -> Unit> {
                 if (!ContentCache.isFreshToplist()) {
                     add {
@@ -57,13 +60,13 @@ object StartupPrefetcher {
                 if (!ContentCache.isFreshPlaylists()) {
                     add {
                         (repo.personalizedPlaylists() as? ApiResult.Success)?.data
-                            ?.let(ContentCache::storePersonalized)
+                            ?.let { ContentCache.storePersonalized(it, userScopeGeneration) }
                     }
                 }
                 if (!ContentCache.isFreshRadar()) {
                     add {
                         (repo.radarPlaylists(limit = 7) as? ApiResult.Success)?.data
-                            ?.let(ContentCache::storeRadar)
+                            ?.let { ContentCache.storeRadar(it, userScopeGeneration) }
                     }
                 }
                 if (!ContentCache.isFreshHotWords()) {
@@ -84,7 +87,7 @@ object StartupPrefetcher {
                     if (!ContentCache.isFreshDaily()) {
                         add {
                             (repo.recommendSongs() as? ApiResult.Success)?.data
-                                ?.let(ContentCache::storeDaily)
+                                ?.let { ContentCache.storeDaily(it, userScopeGeneration) }
                         }
                     }
                 }

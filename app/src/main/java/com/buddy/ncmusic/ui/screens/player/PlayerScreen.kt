@@ -92,6 +92,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -114,6 +115,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -178,7 +180,7 @@ fun PlayerScreen(
     var playlistLoading by remember { mutableStateOf(false) }
     var playlistHint by remember { mutableStateOf<String?>(null) }
     // 组合作用域里不能调用 suspend 的 flow.first()，拉歌单时顺手记下 uid
-    var myUid by remember { mutableStateOf(0L) }
+    var myUid by remember { mutableLongStateOf(0L) }
     // 详情面板内的下载音质选择
     // 下载音质选择：独立居中弹窗。
     //
@@ -367,6 +369,9 @@ fun PlayerScreen(
                 // 首次测量后直接归位，避免「刚进页面就播一次收起动画」
                 offsetY.snapTo(target)
                 offsetInitialized = true
+            } else if (reduceMotion) {
+                // 系统「移除动画」时整页直接切换，不保留 450ms 的全屏位移。
+                offsetY.snapTo(target)
             } else {
                 offsetY.animateTo(
                     targetValue = target,
@@ -454,7 +459,6 @@ fun PlayerScreen(
                     // 一个是"控制播放"。
                     IconButton(
                         onClick = { showQueue = true },
-                        modifier = Modifier.size(40.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.QueueMusic,
@@ -468,7 +472,6 @@ fun PlayerScreen(
                     // 留在顶栏的只有「队列」与「详情」两个。
                     IconButton(
                         onClick = { songDetailSheet = true },
-                        modifier = Modifier.size(40.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.MoreVert,
@@ -1023,6 +1026,7 @@ fun PlayerScreen(
                 //
                 // 底色用半透明黑而不是主题容器色：封面可能是任意明度，
                 // 容器色在浅色封面上会糊成一片。
+                // 外层保证 48dp 点击目标，内层保留紧凑的胶囊视觉。
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
@@ -1036,19 +1040,26 @@ fun PlayerScreen(
                             }
                             alpha = ((p - 0.55f) / 0.35f).coerceIn(0f, 1f)
                         }
-                        .clip(CircleShape)
-                        .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.46f))
+                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                         .clickable(enabled = !isLocalTrack) { qualitySheetOpen = true }
-                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = qualityText,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                        softWrap = false,
-                        color = androidx.compose.ui.graphics.Color.White,
-                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.46f))
+                            .padding(horizontal = 9.dp, vertical = 3.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = qualityText,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            softWrap = false,
+                            color = androidx.compose.ui.graphics.Color.White,
+                        )
+                    }
                 }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -1705,7 +1716,7 @@ private fun DownloadQualityDialog(
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.weight(1f),
                             )
-                            q.specText?.let {
+                            q.specText.takeIf { it.isNotBlank() }?.let {
                                 Text(
                                     text = it,
                                     style = MaterialTheme.typography.labelSmall,
@@ -1722,7 +1733,7 @@ private fun DownloadQualityDialog(
                     Icon(
                         imageVector = Icons.Rounded.Info,
                         contentDescription = null,
-                        modifier = Modifier.size(14.dp).padding(top = 2.dp),
+                        modifier = Modifier.padding(top = 2.dp).size(14.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.width(6.dp))

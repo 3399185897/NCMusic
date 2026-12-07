@@ -404,7 +404,6 @@ private fun DailyRecommendCard(
                 // 历史是低频的次级入口，不该与它抢视觉重量。
                 IconButton(
                     onClick = onOpenHistory,
-                    modifier = Modifier.size(38.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.History,
@@ -416,7 +415,6 @@ private fun DailyRecommendCard(
                 Spacer(Modifier.width(4.dp))
                 Button(
                     onClick = { onPlay(songs, 0) },
-                    modifier = Modifier.height(38.dp),
                     contentPadding = PaddingValues(start = 14.dp, end = 16.dp),
                 ) {
                     Icon(
@@ -534,7 +532,6 @@ private fun DailySongRow(
         }
         IconButton(
             onClick = { showDetail = true },
-            modifier = Modifier.size(40.dp),
         ) {
             Icon(
                 imageVector = Icons.Rounded.MoreVert,

@@ -26,6 +26,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -74,6 +74,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -83,6 +84,7 @@ import com.buddy.ncmusic.ui.theme.ColorMode
 import com.buddy.ncmusic.ui.theme.ColorStandard
 import com.buddy.ncmusic.ui.theme.PaletteStyle
 import com.buddy.ncmusic.ui.theme.previewScheme
+import com.buddy.ncmusic.ui.theme.contrastOn
 import androidx.compose.runtime.collectAsState
 
 /**
@@ -160,7 +162,6 @@ fun ThemeSettingsScreen(
 
     var showThemeModeDialog by remember { mutableStateOf(false) }
     var showColorSourceDialog by remember { mutableStateOf(false) }
-    var showStyleDialog by remember { mutableStateOf(false) }
     var showSpecDialog by remember { mutableStateOf(false) }
     var showSeedDialog by remember { mutableStateOf(false) }
     var showBackgroundDialog by remember { mutableStateOf(false) }
@@ -175,8 +176,7 @@ fun ThemeSettingsScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .statusBarsPadding(),
+            .verticalScroll(rememberScrollState()),
     ) {
         // ---------- 顶栏 ----------
         Row(
@@ -372,30 +372,6 @@ fun ThemeSettingsScreen(
         }
     }
 
-    if (showStyleDialog) {
-        PickerDialog(
-            title = "色彩风格",
-            subtitle = "以主题色为种子，按所选风格生成整套方案",
-            onDismiss = { showStyleDialog = false },
-        ) {
-            PaletteStyle.entries.forEach { item ->
-                PickerRow(
-                    selected = item == style,
-                    title = item.label,
-                    subtitle = item.subtitle,
-                    trailing = item.key,
-                    swatch = remember(seed, dark, item, spec) {
-                        previewScheme(seed, dark, item, spec).primary
-                    },
-                    onClick = {
-                        vm.setPaletteStyle(item.key)
-                        showStyleDialog = false
-                    },
-                )
-            }
-        }
-    }
-
     if (showSpecDialog) {
         PickerDialog(
             title = "色彩标准",
@@ -476,31 +452,47 @@ fun ThemeSettingsScreen(
                 ) {
                     themeSeedColors.forEach { (argb, _) ->
                         val selected = state.customColor == argb
+                        val seedColor = Color(argb)
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(Color(argb))
-                                .then(
-                                    if (selected) {
-                                        Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
-                                    } else {
-                                        Modifier
+                                // 48dp 是无障碍触控目标，40dp 保留原有色块视觉。
+                                .size(48.dp)
+                                .selectable(
+                                    selected = selected,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        vm.setCustomColor(if (selected) 0L else argb)
+                                        showSeedDialog = false
                                     },
-                                )
-                                .clickable {
-                                    vm.setCustomColor(if (selected) 0L else argb)
-                                    showSeedDialog = false
-                                },
+                                ),
                             contentAlignment = Alignment.Center,
                         ) {
-                            if (selected) {
-                                Icon(
-                                    Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp),
-                                )
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .background(seedColor)
+                                    .then(
+                                        if (selected) {
+                                            Modifier.border(
+                                                3.dp,
+                                                MaterialTheme.colorScheme.onSurface,
+                                                CircleShape,
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (selected) {
+                                    Icon(
+                                        Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = seedColor.contrastOn(),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
                             }
                         }
                     }
@@ -1004,7 +996,11 @@ private fun StyleSwatch(
                     Modifier
                 },
             )
-            .clickable(onClick = onClick),
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Box(

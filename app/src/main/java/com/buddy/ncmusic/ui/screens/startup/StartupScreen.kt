@@ -166,16 +166,20 @@ private fun CloudLogo(
     dissolving: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val drift = rememberInfiniteTransition(label = "cloud_drift")
-    val flow by drift.animateFloat(
-        initialValue = 0f,
-        targetValue = (2f * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(4200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "cloud_flow",
-    )
+    val flow = if (reduceMotion) {
+        0f
+    } else {
+        val drift = rememberInfiniteTransition(label = "cloud_drift")
+        drift.animateFloat(
+            initialValue = 0f,
+            targetValue = (2f * Math.PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(4200, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "cloud_flow",
+        ).value
+    }
     val dissolve by animateFloatAsState(
         targetValue = if (dissolving) 1f else 0f,
         animationSpec = if (reduceMotion) {

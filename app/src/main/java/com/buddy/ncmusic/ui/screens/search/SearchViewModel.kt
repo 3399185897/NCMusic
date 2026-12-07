@@ -84,15 +84,16 @@ class SearchViewModel : ViewModel() {
         _query.value = text
         val generation = ++searchGeneration
         searchJob?.cancel()
+        // 三类结果必须一起失效。旧请求已取消时仍可能完成最后一次状态回写，
+        // 若只清当前类型，快速输入或切换类型时会短暂展示上一关键词的内容。
+        clearResults()
         _searched.value = false
         _error.value = null
         _errorKind.value = null
         if (text.isBlank()) {
-            _results.value = emptyList()
             _searching.value = false
             return
         }
-        _results.value = emptyList()
         // 350ms 防抖：接近 Material 3 的 medium 时长，避免每个拼音声母都发请求。
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MS)
@@ -106,9 +107,7 @@ class SearchViewModel : ViewModel() {
         _query.value = kw
         val generation = ++searchGeneration
         searchJob?.cancel()
-        _results.value = emptyList()
-        _playlistResults.value = emptyList()
-        _artistResults.value = emptyList()
+        clearResults()
         _searched.value = false
         _error.value = null
         _errorKind.value = null
@@ -190,6 +189,12 @@ class SearchViewModel : ViewModel() {
             // 只有仍是最新请求才收掉加载态；取消中的旧请求不得干扰新请求。
             if (generation == searchGeneration) _searching.value = false
         }
+    }
+
+    private fun clearResults() {
+        _results.value = emptyList()
+        _playlistResults.value = emptyList()
+        _artistResults.value = emptyList()
     }
 
     private fun loadHot() {

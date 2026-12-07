@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import kotlinx.coroutines.flow.map
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -80,9 +79,9 @@ fun PlaylistScreen(
     val loading by vm.loading.collectAsState()
     val error by vm.error.collectAsState()
     // 用于判断歌单是否自建（只有自建歌单可增删歌曲）
-    val myUid by NCMusicApp.instance.userPreferences.userStateFlow
-        .map { it.userId }
-        .collectAsState(initial = 0L)
+    val myUserState by NCMusicApp.instance.userPreferences.userStateFlow
+        .collectAsState(initial = null)
+    val myUid = myUserState?.userId ?: 0L
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -292,7 +291,6 @@ private fun PlaylistHeader(
             // 搜索本页：与「播放全部」一同左对齐，配色一致
             FilledIconButton(
                 onClick = onToggleSearch,
-                modifier = Modifier.size(40.dp),
                 // 次要操作改 tonal：三个按钮此前都是 primary 实心蓝，
                 // 并排时看不出「播放全部」才是主操作。
                 // 色阶分级后层级自明：filled > tonal。
@@ -315,7 +313,6 @@ private fun PlaylistHeader(
             if (onLocateCurrent != null) {
                 FilledIconButton(
                     onClick = onLocateCurrent,
-                    modifier = Modifier.size(40.dp),
                     colors = IconButtonDefaults.filledTonalIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,

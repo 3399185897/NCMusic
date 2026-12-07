@@ -6,6 +6,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -18,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.buddy.ncmusic.ui.util.Md3Motion
 import com.buddy.ncmusic.ui.util.rememberReduceMotion
+import com.buddy.ncmusic.ui.theme.contrastOn
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -53,7 +56,7 @@ private const val TWO_PI = (2 * PI).toFloat()
  *
  * 播放状态联动：
  * - **播放中**：波形相位持续滚动（流动感），波幅为设定值
- * - **暂停时**：相位**冻结在当前位置**，波幅平滑衰减为 0 → 波形摊平成直线
+ * - **暂停时**：相位冻结在当前位置，波幅平滑衰减为 0，波形摊平成直线
  *
  * 交互：点击任意位置跳转；横向拖动精确 seek，拖动期间通过 [onScrub] 上报实时进度。
  *
@@ -96,12 +99,13 @@ fun WaveProgressBar(
     val ampTargetPx = with(density) { amplitude.toPx() }
     val wavePx = with(density) { wavelength.toPx() }
     val strokePx = with(density) { strokeWidth.toPx() }
-    val dotPx = with(density) { dotRadius.toPx() }
     val thumbWPx = with(density) { thumbWidth.toPx() }
     val thumbHPx = with(density) { thumbHeight.toPx() }
     val thumbHDragPx = with(density) { thumbHeightDragging.toPx() }
     val thumbGapPx = with(density) { thumbGap.toPx() }
     val trackPx = with(density) { trackThickness.toPx() }
+    val latestOnSeek by rememberUpdatedState(onSeek)
+    val latestOnScrub by rememberUpdatedState(onScrub)
 
     // ---------- 相位：播放时持续累加，暂停时冻结在当前位置 ----------
     var phase by remember { mutableFloatStateOf(0f) }
@@ -121,26 +125,41 @@ fun WaveProgressBar(
     // ---------- 波幅：暂停时衰减为 0，波形自然摊平成直线 ----------
     val waveAmp by animateFloatAsState(
         targetValue = if (isPlaying && !reduceMotion) ampTargetPx else 0f,
-        animationSpec = tween(
-            durationMillis = Md3Motion.Medium3,
-            easing = Md3Motion.Standard,
-        ),
+        animationSpec = if (reduceMotion) {
+            snap()
+        } else {
+            tween(
+                durationMillis = Md3Motion.Medium3,
+                easing = Md3Motion.Standard,
+            )
+        },
         label = "waveAmp",
     )
 
     // 拖动中的临时进度（非空表示正在拖动）
     var scrubbing by remember { mutableStateOf<Float?>(null) }
     val shown = (scrubbing ?: progress).coerceIn(0f, 1f)
+    val thumbHeightAnimated by animateFloatAsState(
+        targetValue = if (scrubbing != null) thumbHDragPx else thumbHPx,
+        animationSpec = Md3Motion.spring(
+            reduceMotion,
+            dampingRatio = 0.78f,
+            stiffness = 760f,
+        ),
+        label = "wave_thumb_height",
+    )
 
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            // 高度**不按拖动态算**：26dp 的滑块允许溢出画布上下边缘（Canvas 不裁剪），
-            // 若把容器撑到 39dp，会把上方的歌手名/音质行挤掉。
-            .height(amplitude * 2 + dotRadius * 2 + 6.dp)
+            // 48dp 是 Android / Material 的最小触控高度。波形本身仍保持紧凑，
+            // 额外高度只用于扩大点击与拖动热区。
+            .height(48.dp)
             .pointerInput(Unit) {
                 detectTapGestures { offset ->
-                    onSeek((offset.x / size.width.toFloat()).coerceIn(0f, 1f))
+                    latestOnSeek(
+                        (offset.x / size.width.toFloat()).coerceIn(0f, 1f),
+                    )
                 }
             }
             .pointerInput(Unit) {
@@ -148,21 +167,21 @@ fun WaveProgressBar(
                     onDragStart = { offset ->
                         val ratio = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
                         scrubbing = ratio
-                        onScrub?.invoke(ratio)
+                        latestOnScrub?.invoke(ratio)
                     },
                     onDragEnd = {
-                        scrubbing?.let(onSeek)
+                        scrubbing?.let(latestOnSeek)
                         scrubbing = null
-                        onScrub?.invoke(-1f)
+                        latestOnScrub?.invoke(-1f)
                     },
                     onDragCancel = {
                         scrubbing = null
-                        onScrub?.invoke(-1f)
+                        latestOnScrub?.invoke(-1f)
                     },
                     onHorizontalDrag = { change, _ ->
                         val ratio = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
                         scrubbing = ratio
-                        onScrub?.invoke(ratio)
+                        latestOnScrub?.invoke(ratio)
                     },
                 )
             },
@@ -177,8 +196,7 @@ fun WaveProgressBar(
         val trackStart = (playedWidth + edge).coerceAtMost(width)
 
         // ---------- 未播放段：4dp 圆头直线 ----------
-        // 与波浪同粗，靠"直 vs 波"区分状态，而不是靠粗细 ——
-        // 之前用 0.6 倍细线，远看几乎消失，用户读不出剩余时长。
+        // 与波浪同粗，靠"直 vs 波"区分状态，而不是靠粗细。
         if (trackStart < width - 1f) {
             drawLine(
                 color = trackColor,
@@ -190,8 +208,6 @@ fun WaveProgressBar(
         }
 
         // ---------- 已播放段：正弦波（暂停时 waveAmp = 0，即为直线）----------
-        // 起点门槛设为一个滑块宽度：进度极小时波浪只剩一个圆头，
-        // 会和滑块并排出现两个绿点，看起来像两个可拖拽位置。
         if (waveEnd > thumbWPx) {
             val path = Path()
             val step = 1.2f
@@ -220,7 +236,7 @@ fun WaveProgressBar(
         //
         // 滑块**不跟随波形起伏**：它是"手可以捏住的东西"，位置要稳定，
         // 跟着波浪上下抖动会让拖动时的视觉参考不停变化。
-        val h = if (scrubbing != null) thumbHDragPx else thumbHPx
+        val h = thumbHeightAnimated
         val thumbX = (playedWidth - thumbWPx / 2f).coerceIn(0f, width - thumbWPx)
         drawRoundRect(
             color = playedColor,
@@ -255,7 +271,7 @@ fun WaveProgressBar(
             )
             drawText(
                 textLayoutResult = layout,
-                color = Color.White,
+                color = playedColor.contrastOn(),
                 topLeft = Offset(
                     cx - layout.size.width / 2f,
                     top + (bubbleH - layout.size.height) / 2f,

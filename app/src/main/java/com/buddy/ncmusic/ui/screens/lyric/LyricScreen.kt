@@ -19,6 +19,7 @@ import com.buddy.ncmusic.ui.theme.PaletteStyle
 import com.buddy.ncmusic.ui.theme.rememberAlbumColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.buddy.ncmusic.ui.theme.orAccent
+import com.buddy.ncmusic.ui.theme.contrastOn
 import com.buddy.ncmusic.util.isMetaLyric
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -438,7 +439,7 @@ fun LyricScreen(onBack: () -> Unit) {
                         onClick = { PlaybackManager.togglePlayPause() },
                         shape = CircleShape,
                         color = coverColor ?: MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -446,7 +447,8 @@ fun LyricScreen(onBack: () -> Unit) {
                                 else Icons.Rounded.PlayArrow,
                                 contentDescription = if (state.isPlaying) "暂停" else "播放",
                                 modifier = Modifier.size(22.dp),
-                                tint = androidx.compose.ui.graphics.Color.White,
+                                tint = (coverColor ?: MaterialTheme.colorScheme.primary)
+                                    .contrastOn(),
                             )
                         }
                     }
@@ -620,7 +622,6 @@ private fun LyricRow(
             if (isFocused) {
                 IconButton(
                     onClick = { PlaybackManager.seekToAndPlay(line.time) },
-                    modifier = Modifier.size(38.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.PlayArrow,

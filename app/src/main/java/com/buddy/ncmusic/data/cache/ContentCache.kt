@@ -3,6 +3,7 @@ package com.buddy.ncmusic.data.cache
 import com.buddy.ncmusic.data.model.Playlist
 import com.buddy.ncmusic.data.model.Song
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * 进程级内容缓存。
@@ -26,6 +27,19 @@ object ContentCache {
      * 首页就不再发请求，表现为「每日推荐/推荐歌单偶尔整个消失」。
      */
     private val stamps = ConcurrentHashMap<String, Long>()
+
+    /**
+     * 账号级缓存代次。
+     *
+     * 登录、退出或切换账号会先清空个性化缓存并递增代次。此前已经在飞的
+     * 旧账号请求即使随后返回，也会因代次不符而无法重新写入缓存。
+     */
+    private val userScopeGeneration = AtomicLong(0L)
+
+    /** 用户级缓存的写入锁，保证“校验代次 + 写入”不可被清空操作穿插。 */
+    private val userScopeLock = Any()
+
+    fun userScopeGeneration(): Long = userScopeGeneration.get()
 
     private fun stampOf(key: String): Long = stamps[key] ?: 0L
 
@@ -94,22 +108,31 @@ object ContentCache {
     // 直接采用这个空列表，于是**已登录却一直显示空**。
     // 不缓存空值 → 下次进入页面会重新请求。
 
-    fun storePersonalized(data: List<Playlist>) {
+    fun storePersonalized(data: List<Playlist>, generation: Long) {
         if (data.isEmpty()) return
-        personalizedPlaylists = data
-        mark(KEY_PLAYLISTS)
+        synchronized(userScopeLock) {
+            if (generation != userScopeGeneration.get()) return
+            personalizedPlaylists = data
+            mark(KEY_PLAYLISTS)
+        }
     }
 
-    fun storeRadar(data: List<Playlist>) {
+    fun storeRadar(data: List<Playlist>, generation: Long) {
         if (data.isEmpty()) return
-        radarPlaylists = data
-        mark(KEY_RADAR)
+        synchronized(userScopeLock) {
+            if (generation != userScopeGeneration.get()) return
+            radarPlaylists = data
+            mark(KEY_RADAR)
+        }
     }
 
-    fun storeDaily(data: List<Song>) {
+    fun storeDaily(data: List<Song>, generation: Long) {
         if (data.isEmpty()) return
-        dailySongs = data
-        mark(KEY_DAILY)
+        synchronized(userScopeLock) {
+            if (generation != userScopeGeneration.get()) return
+            dailySongs = data
+            mark(KEY_DAILY)
+        }
     }
 
     fun storeToplist(data: List<Playlist>) {
@@ -131,23 +154,29 @@ object ContentCache {
 
     /** 账号切换后清除个性化内容；公共榜单与热搜保持可用。 */
     fun clearUserScoped() {
-        personalizedPlaylists = null
-        radarPlaylists = null
-        dailySongs = null
-        stamps.remove(KEY_PLAYLISTS)
-        stamps.remove(KEY_RADAR)
-        stamps.remove(KEY_DAILY)
+        synchronized(userScopeLock) {
+            userScopeGeneration.incrementAndGet()
+            personalizedPlaylists = null
+            radarPlaylists = null
+            dailySongs = null
+            stamps.remove(KEY_PLAYLISTS)
+            stamps.remove(KEY_RADAR)
+            stamps.remove(KEY_DAILY)
+        }
     }
 
     fun clear() {
-        personalizedPlaylists = null
-        radarPlaylists = null
-        dailySongs = null
-        toplist = null
-        hotWords = null
-        rankDetails.clear()
-        stamps.clear()
-        updatedAt = 0L
+        synchronized(userScopeLock) {
+            userScopeGeneration.incrementAndGet()
+            personalizedPlaylists = null
+            radarPlaylists = null
+            dailySongs = null
+            toplist = null
+            hotWords = null
+            rankDetails.clear()
+            stamps.clear()
+            updatedAt = 0L
+        }
     }
 
     private const val KEY_PLAYLISTS = "playlists"

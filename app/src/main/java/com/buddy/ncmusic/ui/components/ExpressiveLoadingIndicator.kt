@@ -118,7 +118,13 @@ fun ExpressiveLoadingIndicator(
     val morphProgress = remember { Animatable(0f) }
     var spinTurns by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(morphs) {
+    LaunchedEffect(morphs, reduceMotion) {
+        // 「移除动画」下完全静态。只保留形状本身作为加载语义，避免 snap()
+        // 在 while 循环里无间隔执行，造成无意义的高频重组与耗电。
+        if (reduceMotion) {
+            morphProgress.snapTo(0f)
+            return@LaunchedEffect
+        }
         while (true) {
             morphProgress.snapTo(0f)
             // 弹簧驱动：落定即返回，因此**无需额外延时**就进入下一次变形，

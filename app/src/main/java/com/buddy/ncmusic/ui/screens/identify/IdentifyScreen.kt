@@ -49,6 +49,7 @@ import com.buddy.ncmusic.NCMusicApp
 import com.buddy.ncmusic.data.model.Song
 import com.buddy.ncmusic.ui.components.Mic
 import com.buddy.ncmusic.ui.components.SongListItem
+import com.buddy.ncmusic.ui.util.rememberReduceMotion
 import com.buddy.ncmusic.util.ApiResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -88,20 +89,29 @@ fun IdentifyScreen(onBack: () -> Unit, onPlay: (List<Song>, Int) -> Unit) {
     }
 
     val primary = MaterialTheme.colorScheme.primary
-    val transition = rememberInfiniteTransition(label = "identify")
-    val pulse by transition.animateFloat(
-        initialValue = 0.9f,
-        targetValue = 1.5f,
-        animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Reverse),
-        label = "pulse",
-    )
-    val barHeights = List(5) { i ->
-        transition.animateFloat(
-            initialValue = 16f,
-            targetValue = if (i % 2 == 0) 52f else 30f,
-            animationSpec = infiniteRepeatable(tween(420 + i * 80, easing = LinearEasing), RepeatMode.Reverse),
-            label = "bar$i",
+    val reduceMotion = rememberReduceMotion()
+    val pulse: Float
+    val barHeights: List<Float>
+    if (reduceMotion) {
+        // 减少动态效果：保留「正在识别」的静态波形，不启动无限动画。
+        pulse = 1.2f
+        barHeights = listOf(34f, 52f, 26f, 44f, 30f)
+    } else {
+        val transition = rememberInfiniteTransition(label = "identify")
+        pulse = transition.animateFloat(
+            initialValue = 0.9f,
+            targetValue = 1.5f,
+            animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Reverse),
+            label = "pulse",
         ).value
+        barHeights = List(5) { i ->
+            transition.animateFloat(
+                initialValue = 16f,
+                targetValue = if (i % 2 == 0) 52f else 30f,
+                animationSpec = infiniteRepeatable(tween(420 + i * 80, easing = LinearEasing), RepeatMode.Reverse),
+                label = "bar$i",
+            ).value
+        }
     }
 
     Column(Modifier.fillMaxSize()) {

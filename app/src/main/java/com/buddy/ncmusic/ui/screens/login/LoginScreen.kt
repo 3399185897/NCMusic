@@ -7,7 +7,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -104,9 +103,19 @@ fun LoginScreen(onBack: () -> Unit, vm: LoginViewModel = viewModel()) {
             targetState = tab,
             modifier = Modifier.fillMaxWidth().weight(1f),
             transitionSpec = {
-                val duration = if (reduceMotion) 0 else Md3Motion.Medium1
-                fadeIn(tween(duration, easing = Md3Motion.StandardDecelerate)) togetherWith
-                    fadeOut(tween(if (reduceMotion) 0 else Md3Motion.Short3, easing = Md3Motion.StandardAccelerate))
+                fadeIn(
+                    Md3Motion.effects(
+                        reduceMotion,
+                        Md3Motion.Medium1,
+                        Md3Motion.StandardDecelerate,
+                    ),
+                ) togetherWith fadeOut(
+                    Md3Motion.effects(
+                        reduceMotion,
+                        Md3Motion.Short3,
+                        Md3Motion.StandardAccelerate,
+                    ),
+                )
             },
             label = "loginTab",
         ) { targetTab ->

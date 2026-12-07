@@ -1,13 +1,20 @@
 package com.buddy.ncmusic.ui.util
 
 import android.content.Context
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -23,14 +30,15 @@ import androidx.compose.ui.graphics.graphicsLayer
  *
  * ## 依据的系统信号
  *
- * Android 通过**两个**独立设置表达"用户希望少动效"，且它们语义不同：
+ * Android 通过三个独立设置表达"用户希望少动效"，且它们作用于不同层级：
  *
  * | 设置项 | 取值 | 语义 |
  * |---|---|---|
  * | `ANIMATOR_DURATION_SCALE` | 0 | **完全关闭**动画（无障碍"移除动画"） |
  * | `TRANSITION_ANIMATION_SCALE` | 0 | 同上，作用于窗口转场 |
+ * | `WINDOW_ANIMATION_SCALE` | 0 | 同上，作用于 Activity 窗口切换 |
  *
- * 系统设置页里的「移除动画」会把两者都置 0。
+ * 系统设置页里的「移除动画」会把三者都置 0。
  * 只要**任一为 0**，就应当按"不要动画"处理 ——
  * 这是无障碍要求，不是可选优化。
  *
@@ -51,18 +59,46 @@ import androidx.compose.ui.graphics.graphicsLayer
 @Composable
 fun rememberReduceMotion(): Boolean {
     val context = LocalContext.current
-    // 系统设置在一次会话内极少变化，remember 即可，无需监听
-    return remember { isReduceMotionEnabled(context) }
+    var reduceMotion by remember(context) {
+        mutableStateOf(isReduceMotionEnabled(context))
+    }
+
+    DisposableEffect(context) {
+        val resolver = context.contentResolver
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                reduceMotion = isReduceMotionEnabled(context)
+            }
+        }
+        REDUCE_MOTION_SETTINGS.forEach { key ->
+            resolver.registerContentObserver(
+                Settings.Global.getUriFor(key),
+                false,
+                observer,
+            )
+        }
+        onDispose {
+            resolver.unregisterContentObserver(observer)
+        }
+    }
+
+    return reduceMotion
 }
 
 /** 非组合环境下的等价判断（供 Service / 后台逻辑使用） */
 fun isReduceMotionEnabled(context: Context): Boolean {
     val resolver = context.contentResolver
-    fun scaleOf(key: String): Float = Settings.Global.getFloat(resolver, key, 1f)
+    fun isDisabled(key: String): Boolean =
+        Settings.Global.getFloat(resolver, key, 1f) <= 0f
 
-    return scaleOf(Settings.Global.ANIMATOR_DURATION_SCALE) == 0f ||
-        scaleOf(Settings.Global.TRANSITION_ANIMATION_SCALE) == 0f
+    return REDUCE_MOTION_SETTINGS.any(::isDisabled)
 }
+
+private val REDUCE_MOTION_SETTINGS = listOf(
+    Settings.Global.ANIMATOR_DURATION_SCALE,
+    Settings.Global.TRANSITION_ANIMATION_SCALE,
+    Settings.Global.WINDOW_ANIMATION_SCALE,
+)
 
 /**
  * Material 3 官方运动令牌（material3 1.4.0，MotionTokens）。

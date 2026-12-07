@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import android.graphics.Bitmap
 import com.buddy.ncmusic.NCMusicApp
 import com.buddy.ncmusic.core.network.direct.DirectApi
+import com.buddy.ncmusic.data.local.DailyRecommendStore
 import com.buddy.ncmusic.data.local.UserPreferences
 import com.buddy.ncmusic.data.local.UserState
 import com.buddy.ncmusic.data.model.Artist
@@ -26,6 +27,9 @@ import com.buddy.ncmusic.util.QrCodeUtil
 class MusicRepository(private val prefs: UserPreferences) {
 
     private val api = DirectApi()
+
+    /** 每日推荐历史存档；所有成功响应入口共用这一实例。 */
+    private val dailyRecommendStore = DailyRecommendStore(NCMusicApp.instance)
 
     /**
      * Cookie 是否已恢复到 [DirectApi]。
@@ -283,7 +287,28 @@ class MusicRepository(private val prefs: UserPreferences) {
     suspend fun recommendSongs(): ApiResult<List<Song>> = safeApiCall {
         // 需登录：先确保 Cookie 就绪，避免启动竞态导致返回空列表
         ensureCookieRestored()
-        api.recommendSongs()
+        // 在请求前固定账号。响应返回时若账号已变化，就不能把旧账号的数据
+        // 写进当前账号的历史目录。
+        val requestUserId = prefs.userStateFlow.first().userId
+        val songs = api.recommendSongs()
+        if (songs.isNotEmpty() && requestUserId > 0L) {
+            val currentUserId = runCatching {
+                prefs.userStateFlow.first().userId
+            }.getOrNull()
+            if (currentUserId == requestUserId) {
+                try {
+                    withContext(Dispatchers.IO) {
+                        dailyRecommendStore.migrateLegacy(requestUserId)
+                        dailyRecommendStore.save(songs, requestUserId)
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // 历史存档是旁路能力，磁盘失败不能把已经成功的网络结果变成失败。
+                }
+            }
+        }
+        songs
     }
 
     /** 账号等级 */

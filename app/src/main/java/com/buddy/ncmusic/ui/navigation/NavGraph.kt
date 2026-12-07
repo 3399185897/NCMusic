@@ -273,7 +273,7 @@ fun NCMusicApp() {
 
     // 相邻页预取开关。提升到这一层是因为底栏与 Pager 都要用：
     // 底栏点击时立即置 1，不必等启动计时器。
-    var prefetchNeighbors by remember { mutableStateOf(0) }
+    var prefetchNeighbors by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         delay(700)
         prefetchNeighbors = 1
@@ -349,6 +349,11 @@ fun NCMusicApp() {
     LaunchedEffect(Unit) {
         delay(400)
         playerReady = true
+    }
+    // 用户可能在 400ms 预组合窗口内就点开悬浮岛。
+    // 此时立即挂载播放器，不能让“已打开”状态空等预组合计时结束。
+    LaunchedEffect(playerOpen) {
+        if (playerOpen) playerReady = true
     }
 
     // 最外层 Box：让播放器能覆盖在 Scaffold 之上（含底部导航栏）。
@@ -450,7 +455,7 @@ fun NCMusicApp() {
                     innerPadding.calculateBottomPadding()
                 },
             ),
-            // 统一转场：350ms 固定节奏 + 视差 + 缩放（见 Transitions.kt）
+            // 统一转场：克制的 MD3 shared-axis X（见 Transitions.kt）
             // 转场传入减动效偏好：系统开启「移除动画」时退化为瞬时切换
             enterTransition = { enterTransition(reduceMotion) },
             exitTransition = { exitTransition(reduceMotion) },
@@ -511,6 +516,10 @@ fun NCMusicApp() {
             composable(Routes.DAILY_HISTORY) {
                 com.buddy.ncmusic.ui.screens.daily.DailyHistoryScreen(
                     onBack = { navController.popBackStack() },
+                    onPlay = { songs, index ->
+                        PlaybackManager.playQueue(songs, index)
+                        playerOpen = true
+                    },
                 )
             }
 
@@ -556,40 +565,58 @@ fun NCMusicApp() {
                     onBack = { navController.popBackStack() },
                 )
             }
-            // 歌词页用**淡入淡出**，与播放器的"上滑推出"形成对照：
+            // 歌词页用**轻上浮 + 淡入**，与播放器的"上滑推出"形成对照：
             //  · 播放器是"从底部推上来"，本质是层级推进；
             //  · 歌词是同一首歌的另一面（同一空间里的转场），
-            //    淡入更像"贴上一层"而不是"打开新页面"，
+            //    轻上浮更像"贴上一层"而不是"打开新页面"，
             //    退出时同样淡出，回到播放器不会有方向感上的突兀。
             composable(
                 Routes.LYRIC,
                 enterTransition = {
-                    fadeIn(
-                        animationSpec = tween(
-                            Md3Motion.Medium2,
+                    androidx.compose.animation.slideInVertically(
+                        animationSpec = Md3Motion.spatial(
+                            reduceMotion,
+                            Md3Motion.Medium1,
+                            easing = Md3Motion.EmphasizedDecelerate,
+                        ),
+                        initialOffsetY = { it / 24 },
+                    ) + fadeIn(
+                        animationSpec = Md3Motion.effects(
+                            reduceMotion,
+                            Md3Motion.Medium1,
                             easing = Md3Motion.StandardDecelerate,
                         ),
                     )
                 },
                 exitTransition = {
                     fadeOut(
-                        animationSpec = tween(
+                        animationSpec = Md3Motion.effects(
+                            reduceMotion,
                             Md3Motion.Medium1,
                             easing = Md3Motion.StandardAccelerate,
                         ),
                     )
                 },
                 popEnterTransition = {
-                    fadeIn(
-                        animationSpec = tween(
-                            Md3Motion.Medium2,
+                    androidx.compose.animation.slideInVertically(
+                        animationSpec = Md3Motion.spatial(
+                            reduceMotion,
+                            Md3Motion.Medium1,
+                            easing = Md3Motion.EmphasizedDecelerate,
+                        ),
+                        initialOffsetY = { it / 24 },
+                    ) + fadeIn(
+                        animationSpec = Md3Motion.effects(
+                            reduceMotion,
+                            Md3Motion.Medium1,
                             easing = Md3Motion.StandardDecelerate,
                         ),
                     )
                 },
                 popExitTransition = {
                     fadeOut(
-                        animationSpec = tween(
+                        animationSpec = Md3Motion.effects(
+                            reduceMotion,
                             Md3Motion.Medium1,
                             easing = Md3Motion.StandardAccelerate,
                         ),

@@ -12,13 +12,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+private const val CLOUD_OUTLINE =
+    "M35,70 C28.8,70 24,65.2 24,59 C24,52.4 29,47.2 35.6,46.6 " +
+        "C38,39.2 44.7,34 52.3,34 C60.6,34 67.7,40 69.5,48.2 " +
+        "C76.4,48.7 82,54.2 82,61 C82,66.9 77.2,70 71.8,70 Z"
+
+private const val SRC_LEFT = 24f
+private const val SRC_TOP = 34f
+private const val SRC_W = 58f
+private const val SRC_H = 36f
+
+private val cloudOutlineTemplate: Path by lazy {
+    PathParser().parsePathString(CLOUD_OUTLINE).toPath()
+}
 
 /**
  * 统一的空状态。
@@ -72,9 +86,8 @@ fun EmptyState(
 /**
  * 云音标记：圆润云朵 + 三根声波柱。
  *
- * 用几何图元拼出来（两个圆 + 一个胶囊底 + 三条竖线），
- * 不依赖矢量资源文件 —— 这样它在任何尺寸、任何主题色下都能直接复用，
- * 也不会因为 drawable 缩放出现毛边。
+ * 云朵轮廓与应用图标使用同一条贝塞尔路径。多个图元拼成的联合填充在部分
+ * Android 渲染器上仍会显出内部边界，半透明颜色下尤其像三个叠在一起的气泡。
  */
 @Composable
 private fun CloudMark(
@@ -85,43 +98,53 @@ private fun CloudMark(
     Canvas(Modifier.size(size)) {
         val w = this.size.width
         val h = this.size.height
-        // 云朵主体只占下方 78% 高度，上方留给两个凸起的圆
-        val bodyTop = h * 0.30f
-        val bodyH = h * 0.46f
-        val radius = bodyH * 0.5f
-
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(w * 0.08f, bodyTop),
-            size = Size(w * 0.84f, bodyH),
-            cornerRadius = CornerRadius(radius, radius),
-        )
-        // 左肩圆（略小）
-        drawCircle(
-            color = color,
-            radius = w * 0.19f,
-            center = Offset(w * 0.33f, bodyTop + bodyH * 0.18f),
-        )
-        // 右肩圆（略大），形成不对称的"云"轮廓
-        drawCircle(
-            color = color,
-            radius = w * 0.24f,
-            center = Offset(w * 0.63f, bodyTop + bodyH * 0.06f),
-        )
-
-        // 三根声波柱：长度错落，暗示波形而不是等长的"暂停键"
-        val barW = w * 0.075f
-        val centerY = bodyTop + bodyH * 0.62f
-        val heights = floatArrayOf(0.30f, 0.46f, 0.26f)
-        heights.forEachIndexed { i, ratio ->
-            val barH = h * ratio
-            val x = w * (0.36f + i * 0.16f)
-            drawRoundRect(
-                color = accent,
-                topLeft = Offset(x, centerY - barH / 2f),
-                size = Size(barW, barH),
-                cornerRadius = CornerRadius(barW / 2f, barW / 2f),
-            )
+        val scale = w / SRC_W
+        val cloudTop = (h - SRC_H * scale) / 2f
+        val matrix = Matrix().apply {
+            values[Matrix.ScaleX] = scale
+            values[Matrix.ScaleY] = scale
+            values[Matrix.TranslateX] = -SRC_LEFT * scale
+            values[Matrix.TranslateY] = cloudTop - SRC_TOP * scale
         }
+        val cloud = Path().apply {
+            addPath(cloudOutlineTemplate)
+            transform(matrix)
+        }
+        drawPath(path = cloud, color = color)
+
+        val bars = Path().apply {
+            addRoundRect(
+                androidx.compose.ui.geometry.RoundRect(
+                    left = 42f,
+                    top = 52f,
+                    right = 46f,
+                    bottom = 61f,
+                    radiusX = 2f,
+                    radiusY = 2f,
+                ),
+            )
+            addRoundRect(
+                androidx.compose.ui.geometry.RoundRect(
+                    left = 51f,
+                    top = 46f,
+                    right = 55f,
+                    bottom = 61f,
+                    radiusX = 2f,
+                    radiusY = 2f,
+                ),
+            )
+            addRoundRect(
+                androidx.compose.ui.geometry.RoundRect(
+                    left = 60f,
+                    top = 56f,
+                    right = 64f,
+                    bottom = 61f,
+                    radiusX = 2f,
+                    radiusY = 2f,
+                ),
+            )
+            transform(matrix)
+        }
+        drawPath(path = bars, color = accent)
     }
 }
